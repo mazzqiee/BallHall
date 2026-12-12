@@ -1,0 +1,1113 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>DireCo Master League</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Tata letak: menu game konsol era PS2. Layar judul penuh dengan tombol START, lalu menu utama berupa deretan bilah,
+   lalu aplikasi satu kolom (navigasi bawah di HP, atas di layar lebar). Tema gelap biru malam dengan aksen emas;
+   hijau/merah hanya untuk naik/turun dan menang/kalah. Satu tema gelap dipilih sengaja sesuai keputusan desain. */
+:root{
+  color-scheme:dark;
+  --bg:#050a1c; --panel:#0b1736; --panel2:#11224d; --line:#1d3770; --text:#eaf1ff; --muted:#8ea4d6;
+  --accent:#f2c14e; --accent-ink:#1b1403; --accent-line:#6b5420; --blue:#3c8dff; --good:#47d18a; --bad:#ff6f61; --mine:#15337a;
+  --stroke:#27479a; --pitch:#17306a; --navbg:#070e26; --toastbg:#2a1216; --shade:rgba(2,5,16,.72);
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);background-image:radial-gradient(130% 55% at 50% -8%,#12306f 0%,transparent 62%);background-attachment:fixed;
+  color:var(--text);font:15px/1.5 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;min-width:0}
+svg{display:block}
+
+/* layar judul & menu */
+.tscreen{position:fixed;inset:0;z-index:35;background:radial-gradient(120% 70% at 50% 0%,#15387f 0%,#08123a 46%,var(--bg) 100%);overflow:hidden;display:flex;flex-direction:column;
+  padding:max(22px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(22px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+.tscreen.scroll{overflow-y:auto;display:block}
+.tscreen .beams{position:absolute;inset:-45%;z-index:0;pointer-events:none;
+  background:conic-gradient(from 0deg at 50% 58%,transparent 0 7%,rgba(60,141,255,.20) 9%,transparent 13% 32%,rgba(242,193,78,.13) 35%,transparent 39% 64%,rgba(60,141,255,.17) 67%,transparent 71%);animation:spin 46s linear infinite}
+.tscreen .pitch{position:absolute;inset:0;width:100%;height:100%;opacity:.55;z-index:0}
+.tscreen .t-main,.tscreen .t-foot,.tscreen .mwrap{position:relative;z-index:1}
+.t-main{margin:auto;text-align:center;display:grid;gap:20px;justify-items:center;padding:12px 0;min-width:0;max-width:100%}
+.t-kick{display:flex;align-items:center;gap:14px;font:700 15px var(--display);letter-spacing:.5em;color:var(--accent);text-transform:uppercase;padding-left:.5em}
+.t-kick::before,.t-kick::after{content:"";width:clamp(24px,9vw,80px);height:2px;background:linear-gradient(90deg,transparent,var(--accent))}
+.t-kick::after{transform:scaleX(-1)}
+.t-title{margin:0;max-width:100%;font:800 clamp(56px,19vw,190px)/.82 var(--display);text-transform:uppercase;letter-spacing:.01em;
+  background:linear-gradient(180deg,#fff7d6 0%,#f2c14e 46%,#9a6a12 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 0 rgba(0,0,0,.45)) drop-shadow(0 0 30px rgba(242,193,78,.22))}
+.t-title span{display:block}
+.t-sub{max-width:34ch;margin:0;color:var(--muted);font-size:15px}
+.start{font:800 clamp(30px,9vw,46px)/1 var(--display);letter-spacing:.24em;padding:16px 28px 16px 52px;border:2px solid #ffe08a;background:linear-gradient(180deg,#f9d877,#d19a22);
+  color:#1b1403;border-radius:4px;cursor:pointer;text-transform:uppercase;animation:pulse 2.4s infinite;margin-top:8px}
+.start:active{transform:scale(.97)}
+.blink{font:700 13px var(--display);letter-spacing:.3em;text-transform:uppercase;color:var(--muted);animation:blink 1.5s steps(2,start) infinite}
+.t-foot{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px;letter-spacing:.06em;margin-top:auto;padding-top:14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(242,193,78,.55)}70%{box-shadow:0 0 0 22px rgba(242,193,78,0)}100%{box-shadow:0 0 0 0 rgba(242,193,78,0)}}
+@keyframes blink{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){.tscreen .beams,.start,.blink,.ticker .tr{animation:none}}
+.mwrap{max-width:640px;margin:0 auto;padding-top:6px}
+.mtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.menu{display:grid;gap:10px;margin-top:16px}
+.mi{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;width:100%;cursor:pointer;color:var(--text);
+  background:linear-gradient(90deg,rgba(60,141,255,.20),rgba(17,34,77,.62));border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:6px 16px 16px 6px;padding:14px 16px}
+.mi:hover,.mi:focus-visible{border-left-color:var(--accent);background:linear-gradient(90deg,rgba(242,193,78,.24),rgba(17,34,77,.72))}
+.mi .ic{width:30px;height:30px;color:var(--accent)}
+.mi b{display:block;font:800 25px/1 var(--display);text-transform:uppercase;letter-spacing:.05em}
+.mi span{color:var(--muted);font-size:13px}
+.mi .go{font:800 22px var(--display);color:var(--accent)}
+.mh{margin:18px 0 0;font:800 clamp(34px,9vw,52px)/.95 var(--display);text-transform:uppercase}
+
+/* header */
+.hdr{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);
+  margin-left:calc(-1*max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1*max(16px,env(safe-area-inset-right,0px)));
+  padding:0 max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px))}
+.hdr .wrap{display:flex;align-items:center;gap:16px;height:54px}
+.brand{display:flex;align-items:center;gap:9px;font:800 20px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;background:none;border:0;padding:0;white-space:nowrap}
+.brand small{display:block;font:700 9px var(--display);letter-spacing:.34em;color:var(--accent);margin-bottom:2px}
+.brand svg{width:26px;height:26px;flex:none}
+.topnav{display:none;gap:2px;margin-left:12px;flex:1}
+.topnav button{background:none;border:0;padding:8px 11px;border-radius:8px;color:var(--muted);cursor:pointer;font-weight:600;font-size:14px}
+.topnav button.on{color:var(--text);background:var(--panel2)}
+.pill{margin-left:auto;font:700 13px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.pill b{color:var(--accent)}
+@media (max-width:560px){.pill{display:grid;gap:0;font-size:12px;line-height:1.2;text-align:right}}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--navbg);border-top:1px solid var(--line);z-index:20;
+  padding:0 max(8px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px) max(8px,env(safe-area-inset-right,0px))}
+nav.tabs .in{display:flex;max-width:560px;margin:0 auto}
+nav.tabs button{flex:1;background:none;border:0;padding:9px 0 8px;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;display:grid;justify-items:center;gap:2px}
+nav.tabs svg,.ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic.s{width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:3px}
+nav.tabs button.on{color:var(--accent)}
+@media (min-width:1120px){.topnav{display:flex}nav.tabs{display:none}body{padding-bottom:48px}}
+
+/* tipografi */
+h1,h2,h3{margin:0;text-wrap:balance}
+.sech{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:34px 0 12px}
+.sech h2{font:800 clamp(28px,6vw,40px)/.95 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.sech small{color:var(--muted);display:block;font:500 13px var(--body);text-transform:none;letter-spacing:0;margin-top:5px}
+.eyebrow{font:700 12px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.sub{color:var(--muted);font-size:13px}
+.kicker{font:700 11px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.h3{font:800 22px var(--display);text-transform:uppercase}
+
+/* kontrol */
+.btn{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:10px;padding:12px 16px;cursor:pointer;font-weight:600;width:100%;text-align:center}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(180deg,#f9d877,#d19a22);color:var(--accent-ink);border-color:#ffe08a;font:800 17px var(--display);letter-spacing:.06em;text-transform:uppercase}
+.btn.small{width:auto;padding:7px 12px;font-size:13px;border-radius:9px}
+.btn[disabled]{opacity:.45;cursor:default}
+.link{background:none;border:0;color:var(--accent);cursor:pointer;font-weight:600;padding:0;white-space:nowrap}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+textarea{min-height:92px;font:12px/1.4 ui-monospace,monospace;resize:vertical}
+label{font-size:12px;color:var(--muted);display:block;margin:12px 0 4px;font-weight:600}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;margin-bottom:8px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{white-space:nowrap;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:7px 14px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg button.lk{opacity:.7}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.gold{color:var(--accent);border-color:var(--accent-line)}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.toolbar select{width:auto;padding:7px 10px;font-size:13px}
+
+/* kartu */
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel) 42%);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.cols.sm{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.stackv{display:grid;gap:12px}
+.empty{color:var(--muted);text-align:center;padding:26px 0}
+.note{background:var(--panel2);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--muted)}
+.lock{text-align:center;padding:30px 16px;display:grid;gap:8px;justify-items:center}
+.lock .ic{width:38px;height:38px;color:var(--accent)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;isolation:isolate;border:1px solid var(--line);border-radius:20px;margin-top:16px;
+  padding:26px 22px 22px;background:linear-gradient(155deg,#16306f,var(--panel) 62%);min-height:300px;display:flex;flex-direction:column;gap:14px}
+.hero .pitch{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.hero .no{position:absolute;right:-8px;bottom:-34px;font:800 clamp(170px,46vw,330px)/.78 var(--display);color:transparent;-webkit-text-stroke:2px var(--stroke);z-index:-1;pointer-events:none;letter-spacing:-.02em}
+.hero h1{font:800 clamp(38px,10vw,78px)/.92 var(--display);text-transform:uppercase;letter-spacing:.005em;max-width:12ch;overflow-wrap:anywhere}
+.hero .meta{display:flex;gap:8px;flex-wrap:wrap}
+.hero .acts{display:grid;gap:8px;max-width:420px;margin-top:auto}
+.hero .acts .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ticker{overflow:hidden;border-block:1px solid var(--line);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:9px 0;white-space:nowrap}
+.ticker .tr{display:inline-flex;gap:34px;padding-left:34px;animation:tick 60s linear infinite;will-change:transform}
+.ticker span{display:inline-flex;align-items:center;gap:7px;font:600 14px var(--display);letter-spacing:.04em;text-transform:uppercase}
+.ticker em{font-style:normal;color:var(--accent);font-weight:800}
+.ticker .c{color:var(--muted);font-size:11px;letter-spacing:.12em}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* tahap musim */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.step{border-top:3px solid var(--line);padding-top:8px;min-width:0}
+.step.done{border-color:var(--good)}.step.now{border-color:var(--accent)}
+.step b{display:block;font:700 13px/1.15 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.step.now b{color:var(--text)}
+.step small{display:block;font-size:11px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+@media (max-width:480px){.step b{font-size:11px}}
+
+/* lambang & tim */
+.crest{flex:none}
+.tm{display:inline-flex;align-items:center;gap:8px;min-width:0;cursor:pointer;vertical-align:middle}
+.tm .tn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.my{color:var(--accent)}
+.dots{display:inline-flex;gap:3px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.M{background:var(--good)}.dots i.K{background:var(--bad)}.dots i.S{background:var(--muted)}
+
+/* kartu tim pemain */
+.mine-card{display:grid;gap:12px}
+.mine-card .top{display:flex;gap:12px;align-items:center;min-width:0}
+.mine-card .top .nm{font:800 26px/1 var(--display);text-transform:uppercase;overflow-wrap:anywhere}
+.mine-card .pos{margin-left:auto;text-align:right}
+.big{font:800 44px/.9 var(--display)}
+.stat{display:flex;gap:16px;flex-wrap:wrap}
+.stat>div{flex:1;min-width:64px}
+.stat small{display:block;color:var(--muted);font:700 11px var(--display);letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
+.num{font:800 30px/1 var(--display)}
+.tac{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tac button{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 4px;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted)}
+.tac button.on{border-color:var(--accent);color:var(--accent)}
+.spark{width:100%;height:auto}
+
+/* tabel */
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+th{color:var(--muted);font:700 11px var(--display);letter-spacing:.1em;text-transform:uppercase;text-align:right;padding:6px 5px}
+td{padding:7px 5px;text-align:right;border-top:1px solid var(--line)}
+th:nth-child(2),td:nth-child(2){text-align:left;width:100%;max-width:0;overflow:hidden}
+td:nth-child(2) .tm{max-width:100%}
+td:first-child,th:first-child{text-align:left;width:28px;color:var(--muted)}
+td.pts{font:800 17px var(--display)}
+tr.mine td{background:var(--mine)}
+tr.zone-up td:first-child{box-shadow:inset 3px 0 var(--good)}
+tr.zone-down td:first-child{box-shadow:inset 3px 0 var(--bad)}
+tr.cut td{border-top:2px dashed var(--accent-line)}
+tr.clk{cursor:pointer}
+.hide-s{display:none}
+@media (min-width:600px){.hide-s{display:table-cell}table{font-size:14px}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.gt{padding:12px}
+.gt b{font:800 18px var(--display);text-transform:uppercase;letter-spacing:.04em}
+
+/* laga */
+.match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.match:first-child{border-top:0}
+.match[data-mid]{cursor:pointer}
+.match .h,.match .a{display:flex;align-items:center;gap:8px;min-width:0}
+.match .h{justify-content:flex-end;text-align:right}
+.match .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.match .s{font:800 20px var(--display);font-variant-numeric:tabular-nums;background:var(--bg);border-radius:8px;padding:2px 10px;min-width:64px;text-align:center;line-height:1.35}
+.match .s .vs{color:var(--accent);font-size:15px}
+.match .w{font-weight:700}
+.pen{display:block;font:500 10px var(--body);color:var(--muted);line-height:1.1}
+.mhead{font-size:12px;color:var(--muted);padding-top:8px;font-weight:600}
+.rnd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.rnd b{font:800 20px var(--display);text-transform:uppercase;letter-spacing:.03em}
+
+/* bracket */
+.bracket{display:flex;gap:16px;overflow:auto;padding:2px 2px 14px;align-items:stretch;min-height:260px}
+.bracket.tall{max-height:78vh}
+.bcol{flex:0 0 206px;display:flex;flex-direction:column}
+.bh{font:700 13px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:0 0 9px;position:sticky;top:0;background:var(--panel);z-index:1}
+.bm{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+.bcard{background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.bcard[data-mid]{cursor:pointer}
+.bcard .r{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:13px;min-width:0}
+.bcard .r+.r{border-top:1px solid var(--line)}
+.bcard .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bcard .r b{font:800 17px var(--display)}
+.bcard .r.w{background:var(--mine);font-weight:700}
+.bcard.tbd{opacity:.55;border-style:dashed}
+.bcard .pk{font-size:10px;color:var(--muted);margin-left:2px}
+.champ{border:1px solid var(--accent-line);border-radius:12px;padding:16px 12px;display:grid;justify-items:center;gap:8px;text-align:center;background:var(--panel2);margin-top:auto;margin-bottom:auto}
+.champ .ic{width:34px;height:34px;color:var(--accent)}
+.champ b{font:800 20px/1 var(--display);text-transform:uppercase}
+
+/* statistik */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi small{display:block;color:var(--muted);font:700 11px var(--display);letter-spacing:.12em;text-transform:uppercase}
+.kpi b{font:800 34px/1.1 var(--display)}
+.rank{display:grid;gap:7px}
+.rank .it{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.rank .it>span:first-child{color:var(--muted);font-weight:600}
+.rank .bar{grid-column:2/4;height:4px;margin-top:-3px}
+.rank b{font:800 18px var(--display)}
+.bar{height:6px;background:var(--bg);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+
+/* tim */
+.banner{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.banner .nm{font:800 clamp(30px,8vw,52px)/.95 var(--display);text-transform:uppercase;overflow-wrap:anywhere}
+.trophies{display:flex;gap:8px;flex-wrap:wrap}
+.tro{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent-line);border-radius:99px;padding:3px 11px 3px 8px;font-size:12px;font-weight:600;color:var(--accent)}
+.tro .ic{width:15px;height:15px}
+.dir{display:grid;gap:0}
+.dir .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.dir .row:first-child{border-top:0}
+.dir .r2{display:flex;align-items:center;gap:10px}
+.dir .r2 .bar{width:70px}
+.dir b{font:800 19px var(--display);min-width:26px;text-align:right}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px;border-top:1px solid var(--line)}
+.kv:first-child{border-top:0}
+.kv span:first-child{color:var(--muted)}
+.kv span:last-child{text-align:right;min-width:0}
+.event{padding:10px 14px;border-left:3px solid var(--accent);background:var(--panel2);border-radius:8px;font-size:14px}
+.event small{display:block;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.tile{display:grid;gap:6px;text-align:left;cursor:pointer;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:16px;width:100%;color:var(--text)}
+.tile .ic{width:28px;height:28px;color:var(--accent)}
+.tile b{font:800 24px/1 var(--display);text-transform:uppercase}
+.tile span{color:var(--muted);font-size:13px}
+.final{border-color:var(--accent-line);background:linear-gradient(160deg,#2a2410,var(--panel) 60%)}
+.podium{display:grid;gap:8px;margin-top:10px}
+.podium .pr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.podium .pr:first-child{border-top:0}
+.podium .n{font:800 32px/1 var(--display);color:var(--accent)}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:40;background:var(--shade);display:flex;align-items:flex-end;justify-content:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.sheet{background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;width:100%;max-width:520px;max-height:88%;overflow-y:auto;
+  padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));position:relative}
+@media (min-width:760px){.modal{align-items:center}.sheet{border-radius:20px;border-bottom:1px solid var(--line)}}
+.close{position:absolute;right:10px;top:8px;background:none;border:0;font-size:26px;color:var(--muted);cursor:pointer;line-height:1;padding:4px 8px}
+.score{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:14px 0}
+.score .t{display:grid;justify-items:center;gap:6px;text-align:center;font-weight:700;cursor:pointer;min-width:0}
+.score .t span{overflow-wrap:anywhere}
+.score .sc{font:800 54px/1 var(--display)}
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:13px;margin-bottom:12px}
+.goals div:nth-child(odd){text-align:right}
+.cmp{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;gap:8px;font-size:12px;margin:7px 0}
+.cmp .mid{display:grid;gap:3px;text-align:center;color:var(--muted);font:700 11px var(--display);letter-spacing:.12em;text-transform:uppercase}
+.cmp .sp{display:flex;height:5px;border-radius:5px;overflow:hidden;background:var(--bg)}
+.cmp .sp i{display:block;height:100%}
+.cmp b{font:800 17px var(--display)}
+.cmp b:last-child{text-align:right}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--toastbg);border:1px solid var(--bad);padding:10px 14px;border-radius:10px;z-index:60;max-width:520px;margin:0 auto}
+
+/* setup */
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:12px}
+.feat div{border-top:2px solid var(--accent-line);padding-top:8px;font-size:13px;color:var(--muted)}
+.feat b{display:block;font:800 17px var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--text)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:6px;margin-bottom:8px}
+.x{background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer;padding:0 6px}
+.confirm{display:grid;gap:8px;margin-top:10px}
+details summary{cursor:pointer}
+</style>
+<div id="app"></div>
+<script>
+"use strict";
+/* ================= Data & aturan ================= */
+const LEAGUES = {
+  1: { name: 'DireCo Super League', short: 'Liga 1', n: 18, rounds: 2, mean: 76 },
+  2: { name: 'DireCo Pro League',   short: 'Liga 2', n: 24, rounds: 1, mean: 68 },
+  3: { name: 'DireCo Junior League',short: 'Liga 3', n: 16, rounds: 2, mean: 60 },
+};
+const SWAPS = [[1, 2, 3], [2, 3, 6]];            // [atas, bawah, jumlah tim bertukar]: L3 naik 6 tanpa turun, L2 naik 3 turun 6, L1 turun 3
+const ELITE_SLOTS = { 1: 3, 2: 8, 3: 5 };        // 16 tim
+const BWSL_ROUNDS = 8, CHAMP_SLOTS = 32, ALLSTAR_COUNT = 60, MAX_PLAYERS = 7, GROUP_ROUNDS = 3;
+const PHASES = ['LEAGUE', 'ELITE', 'ALLSTAR', 'BWSL', 'CHAMP'];
+const PHASE_LEN = { LEAGUE: 34, ELITE: 6, ALLSTAR: 6, BWSL: 8, CHAMP: 7 };   // total 61 pekan
+const PHASE_OFF = { LEAGUE: 0, ELITE: 34, ALLSTAR: 40, BWSL: 46, CHAMP: 54 };
+const SEASON_WEEKS = 61;
+const KO = { ELITE: { start: 4, sizes: [4, 2, 1], groups: 4 }, CHAMP: { start: 4, sizes: [8, 4, 2, 1], groups: 8 }, ALLSTAR: { start: 1, sizes: [32, 16, 8, 4, 2, 1], groups: 0 } };
+const PHASE_LABEL = { LEAGUE: 'Musim Liga', ELITE: 'DireCo Elite Cup', ALLSTAR: 'All-Star Super Cup', BWSL: 'Basara World Super League', CHAMP: 'Basara Champions Cup' };
+const PHASE_SHORT = { LEAGUE: 'Liga', ELITE: 'Elite Cup', ALLSTAR: 'All-Star', BWSL: 'World League', CHAMP: 'Champions' };
+const COMP_NAME = { L1: 'Super League', L2: 'Pro League', L3: 'Junior League', ELITE: 'Elite Cup', ALLSTAR: 'All-Star Super Cup', BWSL: 'Basara World Super League', CHAMP: 'Champions Cup' };
+const COMP_SHORT = { L1: 'Liga 1', L2: 'Liga 2', L3: 'Liga 3', ELITE: 'Elite Cup', ALLSTAR: 'All-Star', BWSL: 'World League', CHAMP: 'Champions' };
+const FIRST = ['Arcadia','Borneo','Cakra','Dwipa','Elang','Fajar','Garuda','Harimau','Indra','Jaya','Mogi','Tamx',
+  'Mahkota','Nusantara','Orion','Pandawa','Rajawali','Terrota','Axa','Uranus','Vanguard','Wira','Xenon','Yudha','Zamrud','Bayu','Cendana','Direco','Gamma','Gemilang'];
+const TEAM_NAMES = [...FIRST.map(f => f + ' FC'), ...FIRST.slice(0, 28).map(f => f + ' United')];
+const leagueOfIndex = i => i < 18 ? 1 : i < 42 ? 2 : 3;
+const TACTICS = { att: ['Menyerang', 'serang +4, bertahan −3'], bal: ['Seimbang', 'tanpa perubahan'], def: ['Bertahan', 'serang −3, bertahan +4'] };
+
+/* ================= Util ================= */
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+const gauss = (m, sd) => m + sd * Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function poisson(l) { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= Math.random(); } while (p > L); return k - 1; }
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const hash = s => { let h = 5381; for (const c of s) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return Math.abs(h); };
+const pad2 = n => String(n).padStart(2, '0');
+
+/* ================= Penyimpanan (beberapa save) ================= */
+const IDX = 'ligasim2.index', CUR = 'ligasim2.current', SK = id => 'ligasim2.save.' + id;
+let storeOK = true;
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { storeOK = false; return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { storeOK = false; return false; } }
+function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+function listSaves() { try { return JSON.parse(lsGet(IDX) || '[]'); } catch (e) { return []; } }
+function persist() {
+  if (!G) return;
+  lsSet(SK(G.id), JSON.stringify(G));
+  const idx = listSaves().filter(x => x.id !== G.id);
+  idx.unshift({ id: G.id, name: G.name, season: G.season, seasons: G.seasons, week: seasonWeek(), finished: !!G.finished });
+  lsSet(IDX, JSON.stringify(idx.slice(0, 8))); lsSet(CUR, G.id);
+}
+function removeSave(id) { lsDel(SK(id)); lsSet(IDX, JSON.stringify(listSaves().filter(x => x.id !== id))); if (lsGet(CUR) === id) lsDel(CUR); }
+function upgrade(g) {
+  g.id ||= Math.random().toString(36).slice(2, 8);
+  g.archive ||= {}; g.trend ||= {}; g.news ||= []; g.ticker ||= []; g.tactics ||= {}; g.history ||= [];
+  g.seasons ||= 5; g.finished ||= false;
+  g.open ||= { L1: false, L2: false };
+  g.players.forEach(p => { if (p.best == null) p.best = (g.teams.find(t => t.id === p.team) || { league: 3 }).league; });
+  g.mid ||= 1; g.matches.forEach(m => { if (m.id == null) m.id = g.mid++; });
+  return g;
+}
+function openSave(id) {
+  const raw = lsGet(SK(id)); if (!raw) return false;
+  try { G = upgrade(JSON.parse(raw)); indexTeams(); lsSet(CUR, id); return true; } catch (e) { return false; }
+}
+
+/* ================= Mesin musim ================= */
+let G = null, TM = new Map();
+const ovr = t => Math.round((t.att + t.dfn) / 2);
+const eff = t => { const k = G.tactics[t.id]; return k === 'att' ? { att: t.att + 4, dfn: t.dfn - 3 } : k === 'def' ? { att: t.att - 3, dfn: t.dfn + 4 } : t; };
+function simScore(h, a) {
+  const H = eff(h), A = eff(a);
+  const lh = 1.35 * Math.exp((H.att - A.dfn) / 55) * 1.08, la = 1.35 * Math.exp((A.att - H.dfn) / 55) / 1.08;
+  return [Math.min(poisson(lh), 9), Math.min(poisson(la), 9)];
+}
+const penWinner = (h, a) => Math.random() < clamp(0.5 + (ovr(h) - ovr(a)) / 300, 0.3, 0.7) ? h.id : a.id;
+function goalMinutes(hg, ag) {
+  const g = []; for (let i = 0; i < hg; i++) g.push([1 + Math.floor(Math.random() * 90), 0]); for (let i = 0; i < ag; i++) g.push([1 + Math.floor(Math.random() * 90), 1]);
+  return g.sort((a, b) => a[0] - b[0]);
+}
+const compOpen = c => (c === 'L1' || c === 'L2') ? !!G.open[c] : true;
+const openLeagues = () => [1, 2, 3].filter(l => compOpen('L' + l));
+function addNews(t) { G.news.unshift({ s: G.season, w: seasonWeek(), t }); G.news.length = Math.min(G.news.length, 60); }
+function indexTeams() { TM = new Map(G.teams.map(t => [t.id, t])); }
+function seasonWeek() { return !G || G.finished ? SEASON_WEEKS : PHASE_OFF[G.phase] + Math.min(G.rnd, PHASE_LEN[G.phase]); }
+
+function newGame(name, players, seasons) {
+  const teams = [];
+  TEAM_NAMES.forEach((nm, i) => {
+    const lg = leagueOfIndex(i), o = gauss(LEAGUES[lg].mean, 5);
+    teams.push({ id: i + 1, name: nm, att: Math.round(clamp(o + gauss(0, 4), 45, 95)), dfn: Math.round(clamp(o + gauss(0, 4), 45, 95)), league: lg, allstar: 0 });
+  });
+  for (let i = 0; i < ALLSTAR_COUNT; i++) {
+    const o = gauss(86, 3);
+    teams.push({ id: 101 + i, name: 'All-Star ' + pad2(i + 1), att: Math.round(clamp(o + gauss(0, 3), 70, 99)), dfn: Math.round(clamp(o + gauss(0, 3), 70, 99)), league: 0, allstar: 1 });
+  }
+  G = upgrade({ name: name || 'Save baru', season: 1, seasons, phase: 'LEAGUE', rnd: 1, week: 1, players, teams, matches: [], history: [] });
+  indexTeams(); makeLeagueFixtures(); addNews('Musim 1 dimulai. Semua pemain mulai dari Junior League.'); persist();
+}
+function roundRobin(ids) {
+  ids = shuffle(ids.slice()); const n = ids.length; let arr = ids.slice(); const out = [];
+  for (let r = 0; r < n - 1; r++) {
+    const pairs = [];
+    for (let i = 0; i < n / 2; i++) { const a = arr[i], b = arr[n - 1 - i]; pairs.push((r + i) % 2 === 0 ? [a, b] : [b, a]); }
+    out.push(pairs); arr = [arr[0], arr[n - 1], ...arr.slice(1, n - 1)];
+  }
+  return out;
+}
+function addMatches(comp, rnd, pairs, g) { pairs.forEach(([h, a]) => G.matches.push({ id: G.mid++, comp, rnd, g: g == null ? null : g, h, a, hg: null, ag: null, pw: null, played: 0, gm: null })); }
+function makeLeagueFixtures() {
+  for (const lg of [1, 2, 3]) {
+    const rr = roundRobin(G.teams.filter(t => t.league === lg).map(t => t.id));
+    const all = LEAGUES[lg].rounds === 2 ? [...rr, ...rr.map(r => r.map(([a, b]) => [b, a]))] : rr;
+    all.forEach((pairs, i) => addMatches('L' + lg, i + 1, pairs));
+  }
+}
+const maxLeagueRound = () => Math.max(...Object.values(LEAGUES).map(c => (c.n - 1) * c.rounds));
+
+function rowsFrom(matches) {
+  const tab = new Map();
+  const get = id => { if (!tab.has(id)) tab.set(id, { id, name: TM.get(id).name, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }); return tab.get(id); };
+  for (const m of matches) {
+    const h = get(m.h), a = get(m.a); if (!m.played) continue;
+    h.p++; a.p++; h.gf += m.hg; h.ga += m.ag; a.gf += m.ag; a.ga += m.hg;
+    if (m.hg > m.ag) { h.w++; a.l++; h.pts += 3; } else if (m.hg < m.ag) { a.w++; h.l++; a.pts += 3; } else { h.d++; a.d++; h.pts++; a.pts++; }
+  }
+  return sortRows([...tab.values()]);
+}
+function sortRows(out) {
+  out.forEach(r => r.gd = r.gf - r.ga);
+  out.sort((x, y) => y.pts - x.pts || y.gd - x.gd || y.gf - x.gf || x.name.localeCompare(y.name));
+  out.forEach((r, i) => r.pos = i + 1); return out;
+}
+const standings = comp => rowsFrom(G.matches.filter(m => m.comp === comp));
+const isLive = season => season === G.season && !G.archive[season];
+function tableFor(comp, season) {
+  if (isLive(season)) return standings(comp);
+  const a = G.archive[season]; if (!a || !a.tables[comp]) return [];
+  return sortRows(a.tables[comp].map(([id, p, w, d, l, gf, ga, pts]) => ({ id, name: TM.get(id).name, p, w, d, l, gf, ga, pts })));
+}
+function matchesFor(comp, season) {
+  if (isLive(season)) return G.matches.filter(m => m.comp === comp);
+  const a = G.archive[season]; if (!a || !a.cups[comp]) return [];
+  return a.cups[comp].map(([rnd, h, aw, hg, ag, pw, g]) => ({ id: null, comp, rnd, g: g == null ? null : g, h, a: aw, hg, ag, pw, played: 1, gm: null }));
+}
+function playRound(comps, rnd) {
+  const played = [];
+  for (const m of G.matches) {
+    if (m.played || m.rnd !== rnd || !comps.includes(m.comp)) continue;
+    const h = TM.get(m.h), a = TM.get(m.a); [m.hg, m.ag] = simScore(h, a);
+    if (KO[m.comp] && m.rnd >= KO[m.comp].start && m.hg === m.ag) m.pw = penWinner(h, a);
+    m.gm = goalMinutes(m.hg, m.ag); m.played = 1; played.push(m);
+  }
+  return played;
+}
+const winnerOf = m => m.hg > m.ag ? m.h : m.hg < m.ag ? m.a : m.pw;
+const record = (comp, team, note) => G.history.push({ season: G.season, comp, team, note });
+function seedOrder(n) { let s = [1]; while (s.length < n) { const size = s.length * 2; s = s.flatMap(x => [x, size + 1 - x]); } return s; }
+const pairUp = ids => ids.filter((_, i) => i % 2 === 0).map((x, i) => [x, ids[i * 2 + 1]]);
+function swissPairs() {
+  const tab = new Map(standings('BWSL').map(r => [r.id, r]));
+  const seen = new Set(G.matches.filter(m => m.comp === 'BWSL').map(m => Math.min(m.h, m.a) + '-' + Math.max(m.h, m.a)));
+  const ids = shuffle(G.teams.filter(t => !t.allstar).map(t => t.id)).sort((x, y) => (tab.has(y) ? tab.get(y).pts : 0) - (tab.has(x) ? tab.get(x).pts : 0));
+  const pairs = [];
+  while (ids.length) {
+    const a = ids.shift(); let k = ids.findIndex(b => !seen.has(Math.min(a, b) + '-' + Math.max(a, b))); if (k < 0) k = 0;
+    const b = ids.splice(k, 1)[0]; pairs.push(Math.random() < .5 ? [a, b] : [b, a]);
+  }
+  return pairs;
+}
+function startGroupStage(comp, ids, ng) {      // ids urut dari terkuat; 4 pot, tiap grup mengambil satu dari tiap pot
+  const pots = [0, 1, 2, 3].map(i => shuffle(ids.slice(i * ng, (i + 1) * ng)));
+  for (let g = 0; g < ng; g++) roundRobin(pots.map(p => p[g])).forEach((pairs, i) => addMatches(comp, i + 1, pairs, g));
+}
+function startKO(comp) {                        // juara & runner-up grup -> babak gugur (A1-B2, C1-D2, ..., B1-A2, D1-C2, ...)
+  const ng = KO[comp].groups, tops = [];
+  for (let g = 0; g < ng; g++) { const t = rowsFrom(G.matches.filter(m => m.comp === comp && m.g === g && m.rnd <= GROUP_ROUNDS)); tops.push([t[0].id, t[1].id]); }
+  const pairs = []; for (let g = 0; g < ng; g += 2) pairs.push([tops[g][0], tops[g + 1][1]]);
+  for (let g = 0; g < ng; g += 2) pairs.push([tops[g + 1][0], tops[g][1]]);
+  addMatches(comp, KO[comp].start, pairs);
+}
+function startPhase(ph) {
+  if (ph === 'ELITE') {
+    let q = []; for (const [lg, k] of Object.entries(ELITE_SLOTS)) q.push(...standings('L' + lg).slice(0, k).map(r => r.id));
+    q.sort((a, b) => ovr(TM.get(b)) - ovr(TM.get(a))); startGroupStage('ELITE', q, 4);
+  } else if (ph === 'ALLSTAR') {
+    const reps = standings('L1').slice(0, 4).map(r => r.id), stars = shuffle(G.teams.filter(t => t.allstar).map(t => t.id));
+    const slots = new Array(64).fill(null); [0, 16, 32, 48].forEach((s, i) => { slots[s] = reps[i]; slots[s + 1] = stars.pop(); });
+    for (let i = 0; i < 64; i++) if (slots[i] == null) slots[i] = stars.pop();
+    addMatches('ALLSTAR', 1, pairUp(slots));
+  } else if (ph === 'BWSL') addMatches('BWSL', 1, swissPairs());
+  else if (ph === 'CHAMP') startGroupStage('CHAMP', standings('BWSL').slice(0, CHAMP_SLOTS).map(r => r.id), 8);
+}
+function knockoutNext(comp, rnd) {
+  const wins = G.matches.filter(m => m.comp === comp && m.rnd === rnd).map(winnerOf);
+  if (wins.length === 1) return wins[0];
+  addMatches(comp, rnd + 1, pairUp(wins)); return null;
+}
+function titleCounts() {
+  const out = new Map();
+  for (const h of G.history) { if (h.note !== 'Juara' || h.team == null || h.team > 100) continue;
+    const o = out.get(h.team) || { L1: 0, L2: 0, L3: 0, ELITE: 0, ALLSTAR: 0, CHAMP: 0 }; o[h.comp]++; out.set(h.team, o); }
+  return out;
+}
+function ranking() {
+  const tc = titleCounts();
+  return G.players.map(p => { const t = TM.get(p.team), o = tc.get(p.team) || {}; return { name: p.name, team: p.team, best: p.best, titles: Object.values(o).reduce((a, b) => a + b, 0), ovr: ovr(t) }; })
+    .sort((a, b) => a.best - b.best || b.titles - a.titles || b.ovr - a.ovr);
+}
+function endSeason(events) {
+  const last = G.season >= G.seasons;
+  for (const lg of [1, 2, 3]) { const t = standings('L' + lg); record('L' + lg, t[0].id, 'Juara'); record('L' + lg, t[1].id, 'Runner-up'); }
+  const arc = { tables: {}, cups: {} };
+  for (const c of ['L1', 'L2', 'L3', 'BWSL']) arc.tables[c] = standings(c).map(r => [r.id, r.p, r.w, r.d, r.l, r.gf, r.ga, r.pts]);
+  for (const c of ['ELITE', 'CHAMP', 'ALLSTAR']) arc.cups[c] = G.matches.filter(m => m.comp === c).map(m => [m.rnd, m.h, m.a, m.hg, m.ag, m.pw, m.g]);
+  G.archive[G.season] = arc;
+  for (const [up, lo, k] of SWAPS) {
+    const downs = standings('L' + up).slice(-k).map(r => r.id), ups = standings('L' + lo).slice(0, k).map(r => r.id);
+    downs.forEach(id => { TM.get(id).league = lo; record('MOVE', id, 'Turun ke ' + LEAGUES[lo].short); });
+    ups.forEach(id => { TM.get(id).league = up; record('MOVE', id, 'Naik ke ' + LEAGUES[up].short); });
+  }
+  G.players.forEach(p => {
+    const t = TM.get(p.team), mv = G.history.find(h => h.season === G.season && h.comp === 'MOVE' && h.team === t.id);
+    if (t.league < p.best) p.best = t.league;
+    if (mv) events.push(`${p.name}: ${t.name} ${mv.note.toLowerCase()}.`);
+  });
+  if (!G.open.L2 && G.players.some(p => TM.get(p.team).league < 3)) { G.open.L1 = G.open.L2 = true; events.push('Pro League dan Super League sekarang terbuka!'); }
+  events.push(`Musim ${G.season} selesai. Naik dan turun kasta sudah diproses.`);
+  G.teams.filter(t => !t.allstar).forEach(t => { t.att = Math.round(clamp(t.att + gauss(0, 2), 45, 95)); t.dfn = Math.round(clamp(t.dfn + gauss(0, 2), 45, 95)); });
+  G.matches = []; G.trend = {};
+  if (last) { G.finished = true; G.final = ranking(); events.push('Sesi selesai! Lihat peringkat akhir di Beranda.'); } else makeLeagueFixtures();
+}
+function step(events, log) {
+  const season = G.season, phase = G.phase, rnd = G.rnd;
+  let np = phase, nr = rnd + 1, ns = season;
+  const goto = ph => { np = ph; nr = 1; startPhase(ph); };
+  if (phase === 'LEAGUE') {
+    const pl = playRound(['L1', 'L2', 'L3'], rnd); log.push(...pl);
+    for (const lg of [1, 2, 3]) if (pl.some(m => m.comp === 'L' + lg)) standings('L' + lg).forEach(r => (G.trend[r.id] ||= []).push(r.pos));
+    const big = pl.filter(m => compOpen(m.comp)).sort((a, b) => (Math.abs(b.hg - b.ag) * 10 + b.hg + b.ag) - (Math.abs(a.hg - a.ag) * 10 + a.hg + a.ag))[0];
+    if (big && Math.abs(big.hg - big.ag) >= 4) { const w = big.hg > big.ag, hi = Math.max(big.hg, big.ag), lo = Math.min(big.hg, big.ag);
+      G.news.unshift({ s: season, w: seasonWeek(), t: `${COMP_NAME[big.comp]}, pekan ${rnd}: ${TM.get(w ? big.h : big.a).name} menang ${hi}–${lo} atas ${TM.get(w ? big.a : big.h).name}.` }); }
+    if (rnd % 10 === 0 && rnd < maxLeagueRound()) { const t = standings('L3')[0]; G.news.unshift({ s: season, w: seasonWeek(), t: `Pekan ${rnd}: ${t.name} memimpin Junior League dengan ${t.pts} poin.` }); }
+    if (rnd >= maxLeagueRound()) { for (const lg of [1, 2, 3]) if (compOpen('L' + lg)) events.push(`Juara ${LEAGUES[lg].name}: ${standings('L' + lg)[0].name}`); goto('ELITE'); }
+  } else if (KO[phase]) {
+    log.push(...playRound([phase], rnd));
+    let champ = null;
+    if (KO[phase].groups && rnd === GROUP_ROUNDS) startKO(phase);
+    else if (rnd >= KO[phase].start) champ = knockoutNext(phase, rnd);
+    if (champ) {
+      record(phase, champ, 'Juara'); events.push(`Juara ${PHASE_LABEL[phase]}: ${TM.get(champ).name}`);
+      if (phase === 'ELITE') goto('ALLSTAR'); else if (phase === 'ALLSTAR') goto('BWSL');
+      else { endSeason(events); np = 'LEAGUE'; nr = 1; ns = G.finished ? season : season + 1; }
+    }
+  } else if (phase === 'BWSL') {
+    log.push(...playRound(['BWSL'], rnd));
+    if (rnd >= BWSL_ROUNDS) { events.push('Fase liga Basara World Super League selesai. 32 tim lolos ke Champions Cup.'); goto('CHAMP'); }
+    else addMatches('BWSL', rnd + 1, swissPairs());
+  }
+  G.phase = np; G.rnd = nr; G.season = ns; G.week++;
+}
+function advance(mode) {
+  if (G.finished) return { events: [], log: [] };
+  const p0 = G.phase, s0 = G.season, events = [], log = [];
+  for (let i = 0; i < 400 && !G.finished; i++) {
+    step(events, log);
+    if (mode === 'week' || (mode === 'stage' && G.phase !== p0) || (mode === 'season' && G.season !== s0)) break;
+  }
+  events.forEach(addNews);
+  G.ticker = log.filter(m => compOpen(m.comp)).slice(-80).sort((a, b) => (b.hg + b.ag) - (a.hg + a.ag)).slice(0, 12).map(m => ({ h: m.h, a: m.a, hg: m.hg, ag: m.ag, c: m.comp }));
+  persist();
+  const mine = myTeams();
+  return { events, log: log.filter(m => mine.has(m.h) || mine.has(m.a)).slice(-40) };
+}
+const myTeams = () => new Set(G ? G.players.map(p => p.team) : []);
+const playerOf = tid => G.players.filter(p => p.team === tid).map(p => p.name).join(', ');
+function formOf(comps) {
+  const f = new Map();
+  for (const m of G.matches) { if (!m.played || !comps.includes(m.comp)) continue;
+    const r = m.hg > m.ag ? ['M', 'K'] : m.hg < m.ag ? ['K', 'M'] : ['S', 'S'];
+    (f.get(m.h) || f.set(m.h, []).get(m.h)).push(r[0]); (f.get(m.a) || f.set(m.a, []).get(m.a)).push(r[1]); }
+  return f;
+}
+function nextMatch(tid) {
+  const comps = G.phase === 'LEAGUE' ? ['L1', 'L2', 'L3'] : [G.phase];
+  return G.matches.find(m => !m.played && m.rnd === G.rnd && comps.includes(m.comp) && (m.h === tid || m.a === tid));
+}
+const seasonsList = () => [...new Set([...Object.keys(G.archive).map(Number), G.season])].sort((a, b) => b - a);
+
+/* ================= Gambar kecil: lambang, grafik ================= */
+function crest(t, s = 22) {
+  if (t.allstar) return `<svg class="crest" width="${s}" height="${s * 28 / 24}" viewBox="0 0 24 28" aria-hidden="true"><path d="M2 2h20v13c0 6-5 10-10 12C7 25 2 21 2 15z" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.6"/><path d="M12 7l1.8 3.8 4.2.5-3.1 2.9.8 4.1L12 16.2l-3.7 2.1.8-4.1L6 11.3l4.2-.5z" fill="var(--accent)"/></svg>`;
+  const h = hash(t.name), hue = h % 360, c1 = `hsl(${hue} 52% 34%)`, c2 = `hsl(${(hue + 40) % 360} 72% 64%)`, k = (h >> 3) % 3;
+  const shape = k === 0 ? `<rect x="0" y="11" width="24" height="6" fill="${c2}"/>` : k === 1 ? `<rect x="12" y="0" width="12" height="28" fill="${c2}"/>` : `<path d="M0 20L24 6v7L0 27z" fill="${c2}"/>`;
+  return `<svg class="crest" width="${s}" height="${s * 28 / 24}" viewBox="0 0 24 28" aria-hidden="true"><defs><clipPath id="cp${t.id}"><path d="M2 2h20v13c0 6-5 10-10 12C7 25 2 21 2 15z"/></clipPath></defs>
+  <g clip-path="url(#cp${t.id})"><rect width="24" height="28" fill="${c1}"/>${shape}</g><path d="M2 2h20v13c0 6-5 10-10 12C7 25 2 21 2 15z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1"/>
+  <text x="12" y="17.5" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="11" fill="#fff" stroke="rgba(0,0,0,.5)" stroke-width="2" paint-order="stroke">${esc(t.name.slice(0, 2).toUpperCase())}</text></svg>`;
+}
+const tm = (id, s = 20, cls = '') => { const t = TM.get(id); return `<span class="tm ${cls}" data-team="${id}">${crest(t, s)}<span class="tn">${esc(t.name)}</span></span>`; };
+function spark(arr, n, w = 300, h = 70) {
+  if (!arr || arr.length < 2) return '<div class="sub">Grafik posisi muncul setelah dua pekan.</div>';
+  const px = i => 6 + (w - 12) * i / (arr.length - 1), py = v => 8 + (h - 16) * (v - 1) / Math.max(1, n - 1);
+  const pts = arr.map((v, i) => `${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(' '), last = arr.length - 1;
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" role="img" aria-label="Grafik posisi, sekarang peringkat ${arr[last]}">
+    <line x1="6" x2="${w - 6}" y1="${py(1)}" y2="${py(1)}" stroke="var(--line)" stroke-dasharray="3 4"/>
+    <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${px(last)}" cy="${py(arr[last])}" r="4.5" fill="var(--accent)"/></svg>
+    <div class="sub" style="display:flex;justify-content:space-between"><span>Pekan 1</span><span>peringkat ${arr[last]} dari ${n}</span></div>`;
+}
+const ICON = {
+  home: '<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',
+  table: '<path d="M4 5h16M4 10h16M4 15h16M4 20h10"/>',
+  cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/>',
+  team: '<path d="M8 3l-5 3 2 4 3-1v11h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/>',
+  more: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+  sched: '<path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4"/>',
+  stat: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
+  hist: '<path d="M12 7v5l3 2M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>',
+  data: '<path d="M5 7c0-2 14-2 14 0s-14 2-14 0zM5 7v10c0 2 14 2 14 0V7M5 12c0 2 14 2 14 0"/>',
+  lock: '<path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/>',
+  play: '<path d="M7 4l13 8-13 8z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  book: '<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+};
+const ic = (k, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+const BALL = `<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M13 7.5l4.2 3-1.6 5h-5.2l-1.6-5z" fill="var(--accent)"/><path d="M13 7.5V2M17.2 10.5l5-1.6M15.6 15.5l3 4.4M10.4 15.5l-3 4.4M8.8 10.5l-5-1.6" stroke="var(--accent)" stroke-width="1.6" fill="none"/></svg>`;
+const PITCH = `<svg class="pitch" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="var(--pitch)" stroke-width="2"><rect x="14" y="14" width="372" height="272"/><path d="M200 14v272"/><circle cx="200" cy="150" r="46"/><rect x="14" y="80" width="62" height="140"/><rect x="324" y="80" width="62" height="140"/><rect x="14" y="116" width="26" height="68"/><rect x="360" y="116" width="26" height="68"/><path d="M76 125a34 34 0 0 1 0 50M324 125a34 34 0 0 0 0 50"/></g><circle cx="200" cy="150" r="3" fill="var(--pitch)"/></svg>`;
+
+/* ================= Layar judul, menu, setup ================= */
+let TAB = 'home';
+const UI = { liga: 'L3', season: null, cup: 'ELITE', cupRnd: null, rnd: null, teamId: null, tq: '', tl: 0, tsort: 'ovr',
+  sched: 'tim', schedTeam: null, schedComp: 'L3', statL: 0, lastLog: [], lastEvents: [], confirm: null };
+const NAV = [['home', 'Beranda'], ['table', 'Klasemen'], ['cup', 'Turnamen'], ['sched', 'Jadwal'], ['stat', 'Statistik'], ['team', 'Tim'], ['hist', 'Sejarah'], ['data', 'Data']];
+const TABNAV = [['home', 'Beranda'], ['table', 'Klasemen'], ['cup', 'Turnamen'], ['team', 'Tim'], ['more', 'Lainnya']];
+const SUBS = ['more', 'sched', 'stat', 'hist', 'data'];
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3400); }
+const go = (tab, scroll = true) => { TAB = tab; UI.confirm = null; render(); if (scroll) window.scrollTo(0, 0); };
+const roundName = n => ({ 32: 'Babak 64', 16: 'Babak 32', 8: '16 Besar', 4: 'Perempat final', 2: 'Semi final', 1: 'Final' }[n] || 'Babak ' + n);
+const secHead = (t, sub, right = '') => `<div class="sech"><div><h2>${t}</h2>${sub ? `<small>${sub}</small>` : ''}</div>${right}</div>`;
+let keyHandler = null;
+function setKey(fn) { if (keyHandler) document.removeEventListener('keydown', keyHandler); keyHandler = fn; if (fn) document.addEventListener('keydown', fn); }
+
+function renderTitle() {
+  G = null; document.body.style.overflow = 'hidden';
+  $('#app').innerHTML = `<div class="tscreen"><div class="beams"></div>${PITCH}
+    <div class="t-main">
+      <div class="t-kick">DireCo</div>
+      <h1 class="t-title"><span>Master</span><span>League</span></h1>
+      <p class="t-sub">Pilih klub Junior League, naik kasta musim demi musim, dan rebut semua gelar.</p>
+      <button class="start" id="start">Start</button>
+      <div class="blink">tekan start</div>
+    </div>
+    <div class="t-foot"><span>3 liga · 4 turnamen · 61 pekan</span><span>sampai 7 pemain</span></div></div>`;
+  $('#start').onclick = () => { setKey(null); renderMenu(); };
+  $('#start').focus();
+  setKey(e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setKey(null); renderMenu(); } });
+}
+function openRules() {
+  const el = document.createElement('div'); el.className = 'modal';
+  el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Aturan dan format"><button class="close" aria-label="Tutup">×</button>
+    <div class="h3" style="margin-bottom:8px">Aturan & format</div>${rulesHTML()}</div>`;
+  const close = () => el.remove(); el.onclick = e => { if (e.target === el) close(); }; $('.close', el).onclick = close;
+  document.body.appendChild(el); $('.close', el).focus();
+}
+function rulesHTML() {
+  const R = [['Mulai', 'Semua pemain mulai di Junior League'], ['Terbuka', 'Pro dan Super League terbuka saat pemain pertama naik'], ['Panjang sesi', '3, 5, atau 7 musim (dipilih di awal)'],
+    ['Musim', '61 pekan: Liga 34 · Elite Cup 6 · All-Star 6 · World League 8 · Champions 7'],
+    ['Liga 1', '18 klub · 2 putaran · 34 pekan · 3 terbawah turun'], ['Liga 2', '24 klub · 1 putaran · 23 pekan · 3 naik, 6 turun'], ['Liga 3', '16 klub · 2 putaran · 30 pekan · 6 naik, tidak ada yang turun'],
+    ['Elite Cup', '16 klub (3 + 8 + 5 dari tiap liga): 4 grup, lalu gugur'], ['All-Star Super Cup', '64 tim gugur: 4 wakil Liga 1 melawan 60 tim All-Star'],
+    ['World League', '58 klub · 8 laga ala Swiss · 32 lolos'], ['Champions Cup', '32 klub: 8 grup, lalu gugur'], ['Akhir sesi', 'Peringkat: liga tertinggi, jumlah gelar, lalu kekuatan klub']];
+  return R.map(([k, v]) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`).join('');
+}
+function renderMenu() {
+  G = null; document.body.style.overflow = ''; setKey(null);
+  const saves = listSaves(), cur = lsGet(CUR), top = saves.find(s => s.id === cur) || saves[0];
+  const wk = s => s.finished ? 'sesi selesai' : `Musim ${s.season}/${s.seasons || 5} · pekan ${s.week}/${SEASON_WEEKS}`;
+  $('#app').innerHTML = `<div class="tscreen scroll"><div class="beams"></div>${PITCH}<div class="mwrap">
+    <div class="mtop"><button class="link" id="mback">${ic('back', 's')}Layar judul</button><span class="eyebrow">DireCo Master League</span></div>
+    <h1 class="mh">Menu utama</h1>
+    <div class="menu">
+      ${top ? `<button class="mi" data-open="${top.id}">${ic('play')}<div><b>Lanjutkan</b><span>${esc(top.name)} · ${wk(top)}</span></div><span class="go">›</span></button>` : ''}
+      <button class="mi" id="newg">${ic('plus')}<div><b>Permainan baru</b><span>Pilih klub, pemain, dan panjang sesi</span></div><span class="go">›</span></button>
+      <button class="mi" id="rules">${ic('book')}<div><b>Aturan & format</b><span>Kasta, turnamen, dan 61 pekan</span></div><span class="go">›</span></button>
+    </div>
+    ${saves.length ? `<div class="sech" style="margin-top:26px"><div><h2 style="font-size:26px">Save tersimpan</h2></div></div><div class="stackv">${saves.map(s => `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="min-width:0"><b class="h3">${esc(s.name)}</b><div class="sub">${wk(s)}</div></div><button class="btn small primary" data-open="${s.id}">Buka</button></div>`).join('')}</div>` : ''}
+    ${storeOK ? '' : '<div class="note" style="margin-top:14px">Penyimpanan browser tidak tersedia di sini. Progres hilang kalau halaman ditutup.</div>'}
+    </div></div>`;
+  $('#mback').onclick = renderTitle; $('#newg').onclick = renderStart; $('#rules').onclick = openRules;
+  $$('[data-open]').forEach(b => b.onclick = () => { if (openSave(b.dataset.open)) { TAB = 'home'; Object.assign(UI, { teamId: null, season: null, lastLog: [], lastEvents: [] }); render(); window.scrollTo(0, 0); } else toast('Save tidak bisa dibuka.'); });
+}
+function renderStart() {
+  G = null; document.body.style.overflow = ''; setKey(null);
+  let rows = [{ name: '', team: '' }], sname = '', nseas = 5;
+  const app = $('#app'), junior = TEAM_NAMES.map((n, k) => [k + 1, n]).filter(([id]) => leagueOfIndex(id - 1) === 3);
+  const draw = () => {
+    const used = new Set(rows.map(r => +r.team).filter(Boolean));
+    app.innerHTML = `<div class="tscreen scroll"><div class="beams"></div>${PITCH}<div class="mwrap">
+      <div class="mtop"><button class="link" id="mback">${ic('back', 's')}Menu utama</button><span class="eyebrow">Permainan baru</span></div>
+      <h1 class="mh">Siapkan sesi</h1>
+      <p class="sub" style="max-width:52ch">Semua pemain mulai di Junior League. Pro dan Super League terbuka setelah pemain pertama naik kasta.</p>
+      <div class="card" style="margin-top:14px">
+        <label for="sname" style="margin-top:0">Nama save</label><input id="sname" maxlength="40" placeholder="Master League kita" value="${esc(sname)}">
+        <label>Panjang sesi</label>
+        <div class="seg" style="margin-bottom:0">${[3, 5, 7, 9, 15, 20].map(n => `<button data-ns="${n}" class="${nseas === n ? 'on' : ''}">${n} musim</button>`).join('')}</div>
+        <label>Pemain (maks. ${MAX_PLAYERS}) dan klub Junior League</label>
+        ${rows.map((r, i) => `<div class="prow"><input data-n="${i}" aria-label="Nama pemain ${i + 1}" maxlength="24" placeholder="Nama" value="${esc(r.name)}">
+          <select data-t="${i}" aria-label="Klub pemain ${i + 1}"><option value="">Pilih klub…</option>
+          ${junior.map(([id, n]) => `<option value="${id}" ${+r.team === id ? 'selected' : ''} ${used.has(id) && +r.team !== id ? 'disabled' : ''}>${esc(n)}</option>`).join('')}</select>
+          <button class="x" data-rm="${i}" aria-label="Hapus pemain" ${rows.length < 2 ? 'disabled style="opacity:.2"' : ''}>×</button></div>`).join('')}
+        ${rows.length < MAX_PLAYERS ? '<button class="btn small" id="addp">+ Tambah pemain</button>' : ''}
+        <div style="margin-top:16px"><button class="btn primary" id="go">Mulai musim 1</button></div>
+      </div></div></div>`;
+    $('#sname').oninput = e => sname = e.target.value;
+    $$('[data-ns]').forEach(b => b.onclick = () => { nseas = +b.dataset.ns; draw(); });
+    $$('[data-n]').forEach(el => el.oninput = () => rows[+el.dataset.n].name = el.value);
+    $$('[data-t]').forEach(el => el.onchange = () => { rows[+el.dataset.t].team = el.value; draw(); });
+    $$('[data-rm]').forEach(el => el.onclick = () => { rows.splice(+el.dataset.rm, 1); draw(); });
+    const add = $('#addp'); if (add) add.onclick = () => { rows.push({ name: '', team: '' }); draw(); };
+    $('#mback').onclick = renderMenu;
+    $('#go').onclick = () => {
+      if (rows.some(r => !r.team)) return toast('Tiap pemain harus memilih klub.');
+      newGame(sname.trim(), rows.map((r, i) => ({ name: r.name.trim() || 'Pemain ' + (i + 1), team: +r.team, best: 3 })), nseas);
+      TAB = 'home'; Object.assign(UI, { lastLog: [], lastEvents: [], teamId: null, season: null, schedTeam: null, liga: 'L3', schedComp: 'L3', statL: 0, tl: 0 }); render(); window.scrollTo(0, 0);
+    };
+  };
+  draw();
+}
+
+/* ================= Aplikasi ================= */
+function boot() { renderTitle(); }
+function shell(inner) {
+  document.body.style.overflow = '';
+  $('#app').innerHTML = `
+  <header class="hdr"><div class="wrap"><button class="brand" id="logo" aria-label="Beranda">${BALL}<span><small>DireCo</small>Master League</span></button>
+    <nav class="topnav" aria-label="Menu utama">${NAV.map(([k, l]) => `<button data-tab="${k}" class="${TAB === k ? 'on' : ''}">${l}</button>`).join('')}</nav>
+    <div class="pill"><span>Musim <b>${G.season}/${G.seasons}</b></span><span>Pekan <b>${seasonWeek()}</b>/${SEASON_WEEKS}</span></div></div></header>
+  <main class="wrap" id="main">${inner}</main>
+  <nav class="tabs" aria-label="Menu"><div class="in">${TABNAV.map(([k, l]) => `<button data-tab="${k}" class="${TAB === k || (k === 'more' && SUBS.includes(TAB)) ? 'on' : ''}">${ic(k)}${l}</button>`).join('')}</div></nav>`;
+  $$('[data-tab]').forEach(b => b.onclick = () => { if (b.dataset.tab === 'team') UI.teamId = null; go(b.dataset.tab); });
+  $('#logo').onclick = () => go('home');
+}
+function render() {
+  if (!G) return renderMenu();
+  const fn = { home: vHome, table: vTable, cup: vCup, sched: vSched, stat: vStat, team: vTeam, hist: vHist, more: vMore, data: vData }[TAB];
+  shell(fn()); bind();
+}
+
+function matchRow(m, mine) {
+  const my = mine || myTeams(), h = TM.get(m.h), a = TM.get(m.a);
+  const hw = m.played && (m.hg > m.ag || (m.hg === m.ag && m.pw === m.h)), aw = m.played && (m.ag > m.hg || (m.hg === m.ag && m.pw === m.a));
+  return `<div class="match" ${m.id != null ? `data-mid="${m.id}"` : ''}>
+    <div class="h ${hw ? 'w' : ''} ${my.has(m.h) ? 'my' : ''}"><span class="nm">${esc(h.name)}</span>${crest(h, 20)}</div>
+    <div class="s">${m.played ? `${m.hg} – ${m.ag}${m.pw ? '<span class="pen">penalti</span>' : ''}` : '<span class="vs">vs</span>'}</div>
+    <div class="a ${aw ? 'w' : ''} ${my.has(m.a) ? 'my' : ''}">${crest(a, 20)}<span class="nm">${esc(a.name)}</span></div></div>`;
+}
+const dots = f => `<span class="dots" aria-label="Form: ${(f || []).slice(-5).join(' ')}">${(f || []).slice(-5).map(x => `<i class="${x}"></i>`).join('')}</span>`;
+function lockedHTML(comp) {
+  const lg = +comp[1], prog = G.players.map(p => { const t = TM.get(p.team), tab = standings('L' + t.league), r = tab.find(x => x.id === t.id);
+    return `<div class="kv"><span>${esc(p.name)} · ${esc(t.name)}</span><span>${r && r.p ? `posisi ${r.pos} dari ${tab.length}` : 'belum main'}</span></div>`; }).join('');
+  return `<div class="card"><div class="lock">${ic('lock')}<b class="h3">${esc(LEAGUES[lg].name)} terkunci</b>
+    <div class="sub" style="max-width:44ch">Terbuka saat pemain pertama naik dari Junior League. 6 klub teratas Junior League naik di akhir musim.</div></div>
+    <div style="margin-top:6px">${prog}</div></div>`;
+}
+const lgBtn = (c, on, attr) => `<button ${attr}="${c}" class="${on ? 'on' : ''} ${compOpen(c) ? '' : 'lk'}">${compOpen(c) ? '' : ic('lock', 's')}${LEAGUES[+c[1]].name.replace('DireCo ', '')}</button>`;
+
+/* ----- Beranda ----- */
+function progLabel(p) {
+  if (p === 'LEAGUE') return `Pekan ${Math.min(G.rnd, maxLeagueRound())}/${maxLeagueRound()}`;
+  if (p === 'BWSL') return `Pekan ${G.rnd}/${BWSL_ROUNDS}`;
+  if (p === 'ALLSTAR') return roundName(KO.ALLSTAR.sizes[Math.min(G.rnd, 6) - 1]);
+  return G.rnd <= GROUP_ROUNDS ? `Grup ${G.rnd}/${GROUP_ROUNDS}` : roundName(KO[p].sizes[G.rnd - KO[p].start]);
+}
+function vHome() {
+  const idx = PHASES.indexOf(G.phase), fin = G.finished;
+  const tick = G.ticker.length ? (() => { const it = G.ticker.map(x => `<span><span class="c">${COMP_SHORT[x.c]}</span>${esc(TM.get(x.h).name)} <em>${x.hg}–${x.ag}</em> ${esc(TM.get(x.a).name)}</span>`).join(''); return `<div class="ticker" aria-label="Hasil terbaru"><div class="tr">${it}${it}</div></div>`; })() : '';
+  const myCards = G.players.map(p => {
+    const t = TM.get(p.team), tab = standings('L' + t.league), row = tab.find(r => r.id === t.id), f = formOf(['L1', 'L2', 'L3']).get(t.id), nx = fin ? null : nextMatch(t.id), tac = G.tactics[t.id] || 'bal';
+    return `<div class="card mine-card"><div class="top">${crest(t, 46)}<div style="min-width:0"><span class="kicker">${esc(p.name)}</span><div class="nm">${esc(t.name)}</div><span class="chip ${t.league === 1 ? 'gold' : ''}">${LEAGUES[t.league].name}</span></div>
+      <div class="pos"><small class="kicker">Posisi</small><div class="big">${row && row.p ? row.pos : '–'}</div></div></div>
+      <div class="stat"><div><small>Poin</small><span class="num">${row ? row.pts : 0}</span></div><div><small>Main</small><span class="num">${row ? row.p : 0}</span></div><div><small>Selisih</small><span class="num">${row ? (row.gd > 0 ? '+' : '') + row.gd : 0}</span></div><div><small>Form</small>${dots(f)}</div></div>
+      ${spark(G.trend[t.id], tab.length, 300, 60)}
+      ${nx ? `<div><span class="kicker">Laga berikutnya</span>${matchRow(nx)}</div>` : '<div class="sub">Tidak ada laga pekan ini untuk klub ini.</div>'}
+      ${fin ? '' : `<div><span class="kicker">Taktik</span><div class="tac" style="margin-top:6px">${Object.entries(TACTICS).map(([k, v]) => `<button data-tac="${t.id}:${k}" class="${tac === k ? 'on' : ''}" title="${v[1]}">${v[0]}</button>`).join('')}</div></div>`}
+      <button class="btn small" data-team="${t.id}">Profil klub</button></div>`;
+  }).join('');
+  const mini = [3, 2, 1].map(lg => compOpen('L' + lg)
+    ? `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b class="h3">${LEAGUES[lg].name}</b><button class="link" data-golg="L${lg}">Lengkap ›</button></div>
+    ${standings('L' + lg).slice(0, 5).map(r => `<div class="kv"><span style="color:var(--text);display:flex;gap:8px;align-items:center;min-width:0"><span style="width:16px;color:var(--muted)">${r.pos}</span>${tm(r.id, 18)}</span><span><b style="font:800 17px var(--display)">${r.pts}</b></span></div>`).join('')}</div>`
+    : `<div class="card"><div class="lock" style="padding:18px 8px">${ic('lock')}<b class="h3">${LEAGUES[lg].name}</b><div class="sub">Terbuka saat pemain pertama naik</div></div></div>`).join('');
+  const news = [...UI.lastEvents.map(e => ({ t: e, s: G.season, w: seasonWeek() })), ...G.news.filter(n => !UI.lastEvents.includes(n.t))].slice(0, 7);
+  const log = UI.lastLog.length ? secHead('Hasil terakhir klubmu') + `<div class="card">${UI.lastLog.map(m => `<div class="mhead">${COMP_NAME[m.comp]} · pekan ${m.rnd}</div>` + matchRow(m)).join('')}</div>` : '';
+  const finale = fin ? `<div class="card final" style="margin-top:16px"><span class="eyebrow">Sesi selesai · ${G.seasons} musim</span><div class="h3" style="font-size:30px;margin-top:4px">Peringkat akhir</div>
+    <div class="podium">${(G.final || ranking()).map((r, i) => `<div class="pr"><span class="n">${i + 1}</span><div style="min-width:0">${tm(r.team, 24)}<div class="sub">${esc(r.name)}</div></div><div style="text-align:right"><b class="h3">${LEAGUES[r.best].short}</b><div class="sub">${r.titles} gelar</div></div></div>`).join('')}</div>
+    <div class="sub" style="margin-top:8px">Urutan: liga tertinggi yang dicapai, jumlah gelar, lalu kekuatan klub.</div>
+    <div style="margin-top:12px;max-width:320px"><button class="btn primary" id="newsesi">Sesi baru</button></div></div>` : '';
+  return `
+  <section class="hero">${PITCH}<div class="no">${pad2(G.season)}</div>
+    <span class="eyebrow">${fin ? 'Sesi selesai' : esc(PHASE_LABEL[G.phase])}</span>
+    <h1>${esc(G.name)}</h1>
+    <div class="meta"><span class="chip gold">Musim ${G.season} dari ${G.seasons}</span><span class="chip">Pekan ${seasonWeek()}/${SEASON_WEEKS}</span>${fin ? '' : `<span class="chip">${progLabel(G.phase)}</span>`}</div>
+    ${fin ? '' : `<div class="acts"><button class="btn primary" data-adv="week">Lanjut 1 pekan</button>
+      <div class="row2"><button class="btn" data-adv="stage">Sampai akhir tahap</button><button class="btn" data-adv="season">Sampai akhir musim</button></div></div>`}
+  </section>
+  ${finale}${tick}
+  ${secHead('Perjalanan musim', 'Lima tahap, 61 pekan, dimainkan berurutan')}
+  <div class="steps">${PHASES.map((p, i) => `<div class="step ${fin || i < idx ? 'done' : i === idx ? 'now' : ''}"><b>${PHASE_SHORT[p]}</b><small>${fin ? 'selesai' : i === idx ? progLabel(p) : i < idx ? 'selesai' : PHASE_LEN[p] + ' pekan'}</small></div>`).join('')}</div>
+  ${secHead('Klubmu', 'Atur taktik dan pantau posisi tiap pemain')}
+  <div class="cols">${myCards}</div>
+  ${log}
+  ${secHead('Kabar', 'Hasil besar, juara, dan perpindahan kasta')}
+  <div class="stackv">${news.map(n => `<div class="event"><small>Musim ${n.s} · pekan ${n.w}</small>${esc(n.t)}</div>`).join('')}</div>
+  ${secHead('Klasemen sementara', 'Lima teratas tiap liga', '<button class="link" data-go="table">Semua klasemen ›</button>')}
+  <div class="cols">${mini}</div>
+  ${secHead('Turnamen', G.phase === 'LEAGUE' && !fin ? 'Dimulai setelah liga selesai' : fin ? 'Musim terakhir' : 'Sedang berjalan: ' + PHASE_LABEL[G.phase], '<button class="link" data-go="cup">Lihat bagan ›</button>')}
+  ${storeOK ? '' : '<div class="note">Penyimpanan browser tidak tersedia di sini. Progres hilang kalau halaman ditutup.</div>'}`;
+}
+
+/* ----- Klasemen ----- */
+function seasonSelect(cur) {
+  const ss = seasonsList(); if (ss.length < 2) return '';
+  return `<select id="ssel" aria-label="Musim">${ss.map(s => `<option value="${s}" ${s === cur ? 'selected' : ''}>Musim ${s}${isLive(s) ? ' (berjalan)' : ''}</option>`).join('')}</select>`;
+}
+function curSeason() { return seasonsList().includes(UI.season) ? UI.season : (G.finished ? G.season : G.season); }
+function vTable() {
+  const comp = UI.liga, lg = +comp[1], season = curSeason();
+  const head = `${secHead('Klasemen', 'Ketuk klub untuk membuka profilnya')}<div class="seg">${['L3', 'L2', 'L1'].map(c => lgBtn(c, comp === c, 'data-liga')).join('')}</div>`;
+  if (!compOpen(comp)) return head + lockedHTML(comp);
+  const tab = tableFor(comp, season), mine = myTeams(), cur = isLive(season), f = cur ? formOf([comp]) : new Map();
+  const z = { L1: { down: 3 }, L2: { up: 3, down: 6 }, L3: { up: 6 } }[comp];
+  const lead = tab[0], second = tab[1];
+  return `${head}
+  <div class="toolbar">${seasonSelect(season)}${cur ? `<button class="btn small" data-go="sched" data-sc="${comp}">Jadwal & hasil liga ini</button>` : ''}</div>
+  <div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end"><div><span class="kicker">${cur ? 'Pemimpin klasemen' : 'Juara musim ' + season}</span>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:6px;font:800 28px/1 var(--display);text-transform:uppercase">${lead ? tm(lead.id, 30) : '–'}</div></div>
+    ${lead && lead.p && second ? `<div class="sub">${lead.pts} poin · unggul ${lead.pts - second.pts} dari ${esc(second.name)}</div>` : ''}</div></div>
+  <div class="card" style="margin-top:12px"><b class="h3">${esc(LEAGUES[lg].name)}</b><span class="sub"> · musim ${season}</span>
+  <div class="tbl"><table><thead><tr><th>#</th><th>Klub</th><th>M</th><th>M</th><th>S</th><th>K</th><th class="hide-s">GM</th><th class="hide-s">GK</th><th>SG</th><th>Poin</th>${cur ? '<th class="hide-s">Form</th>' : ''}</tr></thead><tbody>
+  ${tab.map(r => `<tr class="clk ${mine.has(r.id) ? 'mine' : ''} ${z.up && r.pos <= z.up ? 'zone-up' : ''} ${z.down && r.pos > tab.length - z.down ? 'zone-down' : ''}" data-team="${r.id}">
+   <td>${r.pos}</td><td>${tm(r.id, 20)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td class="hide-s">${r.gf}</td><td class="hide-s">${r.ga}</td><td>${r.gd > 0 ? '+' : ''}${r.gd}</td><td class="pts">${r.pts}</td>${cur ? `<td class="hide-s">${dots(f.get(r.id))}</td>` : ''}</tr>`).join('')}
+  </tbody></table></div>
+  <div class="legend">${z.up ? `<span><i style="background:var(--good)"></i>Naik (${z.up} teratas)</span>` : ''}${z.down ? `<span><i style="background:var(--bad)"></i>Turun (${z.down} terbawah)</span>` : '<span>Tidak ada degradasi</span>'}<span><i style="background:var(--mine)"></i>Klub pemain</span><span>M main · M menang · S seri · K kalah · SG selisih gol</span></div></div>
+  ${cur ? `<p class="sub" style="margin-top:10px">Wakil Elite Cup diambil dari peringkat teratas tiap liga: 3 dari Liga 1, 8 dari Liga 2, 5 dari Liga 3.</p>` : ''}`;
+}
+
+/* ----- Turnamen ----- */
+function bracketHTML(comp, season, tall) {
+  const ms = matchesFor(comp, season), K = KO[comp], mine = myTeams();
+  const cols = K.sizes.map((n, i) => {
+    const rm = ms.filter(m => m.rnd === K.start + i);
+    const cards = Array.from({ length: n }, (_, k) => {
+      const m = rm[k];
+      if (!m) return `<div class="bcard tbd"><div class="r"><span class="nm sub">Menunggu pemenang</span></div><div class="r"><span class="nm sub">Menunggu pemenang</span></div></div>`;
+      const w = m.played ? winnerOf(m) : null, row = (id, g) => `<div class="r ${w === id ? 'w' : ''}">${crest(TM.get(id), 18)}<span class="nm ${mine.has(id) ? 'my' : ''}">${esc(TM.get(id).name)}</span>${m.played ? `<b>${g}</b>${m.pw && m.pw === id ? '<span class="pk">pen</span>' : ''}` : ''}</div>`;
+      return `<div class="bcard" ${m.id != null ? `data-mid="${m.id}"` : ''}>${row(m.h, m.hg)}${row(m.a, m.ag)}</div>`;
+    }).join('');
+    return `<div class="bcol"><div class="bh">${roundName(n)}</div><div class="bm">${cards}</div></div>`;
+  }).join('');
+  const fin = ms.find(m => m.rnd === K.start + K.sizes.length - 1 && m.played), ch = fin ? winnerOf(fin) : null;
+  return `<div class="bracket ${tall ? 'tall' : ''}">${cols}<div class="bcol"><div class="bh">Juara</div><div class="bm"><div class="champ">${ic('cup')}${ch ? `${crest(TM.get(ch), 44)}<b>${esc(TM.get(ch).name)}</b>` : '<span class="sub">Belum ada juara</span>'}</div></div></div></div>`;
+}
+function groupsHTML(comp, season) {
+  const ms = matchesFor(comp, season), ng = KO[comp].groups, mine = myTeams(), letters = 'ABCDEFGH';
+  const tables = Array.from({ length: ng }, (_, g) => {
+    const tab = rowsFrom(ms.filter(m => m.g === g && m.rnd <= GROUP_ROUNDS));
+    return `<div class="card gt"><b>Grup ${letters[g]}</b><div class="tbl"><table><thead><tr><th>#</th><th>Klub</th><th>M</th><th>SG</th><th>Poin</th></tr></thead><tbody>
+      ${tab.map(r => `<tr class="clk ${mine.has(r.id) ? 'mine' : ''} ${r.pos <= 2 ? 'zone-up' : ''}" data-team="${r.id}"><td>${r.pos}</td><td>${tm(r.id, 18)}</td><td>${r.p}</td><td>${r.gd > 0 ? '+' : ''}${r.gd}</td><td class="pts">${r.pts}</td></tr>`).join('')}</tbody></table></div></div>`;
+  }).join('');
+  const results = [1, 2, 3].map(r => { const rm = ms.filter(m => m.rnd === r && m.rnd <= GROUP_ROUNDS); return rm.length ? `<div class="mhead">Pekan grup ${r}</div>${rm.map(m => `<div class="sub" style="margin-top:4px">Grup ${letters[m.g]}</div>` + matchRow(m, mine)).join('')}` : ''; }).join('');
+  return `<div class="cols sm">${tables}</div><div class="legend" style="margin:8px 0 12px"><span><i style="background:var(--good)"></i>Dua teratas tiap grup lolos ke babak gugur</span></div>
+    <details class="card"><summary class="h3">Hasil fase grup</summary>${results || '<div class="empty">Belum ada laga.</div>'}</details>`;
+}
+function vCup() {
+  let season = curSeason();
+  const arcS = Object.keys(G.archive).map(Number).sort((a, b) => b - a);
+  if (UI.season == null && isLive(season) && arcS.length && !G.matches.some(m => m.comp === UI.cup)) season = arcS[0];
+  const cur = isLive(season), mine = myTeams(), reached = c => G.matches.some(m => m.comp === c) || arcS.length > 0;
+  const tabs = [['ELITE', 'Elite Cup'], ['ALLSTAR', 'All-Star'], ['BWSL', 'World Super League'], ['CHAMP', 'Champions Cup']];
+  const intro = { ELITE: '16 klub (3 teratas Liga 1, 8 Liga 2, 5 Liga 3) dibagi 4 grup. Dua teratas tiap grup lolos ke perempat final. Seri di babak gugur dilanjutkan adu penalti.',
+    ALLSTAR: '64 tim bergugur satu laga: 4 teratas Liga 1 menghadapi 60 tim All-Star bentukan sistem.',
+    BWSL: 'Semua 58 klub memainkan 8 laga. 32 teratas lolos ke Champions Cup.',
+    CHAMP: '32 klub teratas fase liga dibagi 8 grup (4 pot menurut peringkat). Dua teratas tiap grup lolos ke 16 besar, lalu gugur.' }[UI.cup];
+  let body = '';
+  if (!reached(UI.cup) && cur) body = `<div class="card"><div class="lock">${ic('lock')}<b class="h3">Belum terbuka</b><div class="sub">Terbuka berurutan di musim pertama, setelah tahap sebelumnya selesai.</div></div></div>`;
+  else if (UI.cup === 'ELITE' || UI.cup === 'CHAMP') {
+    const ms = matchesFor(UI.cup, season);
+    body = ms.length ? `${secHead('Fase grup')}${groupsHTML(UI.cup, season)}${secHead('Babak gugur')}<div class="card">${bracketHTML(UI.cup, season)}</div>` : `<div class="empty">${cur ? 'Turnamen ini dimulai setelah tahap sebelumnya selesai.' : 'Tidak ada data.'}</div>`;
+  } else if (UI.cup === 'ALLSTAR') {
+    const ms = matchesFor('ALLSTAR', season), reps = [...new Set(ms.filter(m => m.rnd === 1).flatMap(m => [m.h, m.a]).filter(id => id < 101))];
+    const fin = ms.find(m => m.rnd === 6 && m.played), champ = fin ? winnerOf(fin) : null;
+    const status = id => { const mm = ms.filter(m => m.h === id || m.a === id).sort((a, b) => a.rnd - b.rnd), l = mm[mm.length - 1];
+      if (champ === id) return 'Juara'; if (l && l.played && winnerOf(l) !== id) return 'Tersingkir di ' + roundName(KO.ALLSTAR.sizes[l.rnd - 1]); return 'Masih bertanding'; };
+    body = ms.length ? `<div class="card" style="margin-bottom:12px"><span class="kicker">Wakil Liga 1</span>${reps.map(id => `<div class="kv"><span style="color:var(--text)">${tm(id, 20)}</span><span>${status(id)}</span></div>`).join('')}</div><div class="card">${bracketHTML('ALLSTAR', season, true)}</div>` : '<div class="empty">Belum dimulai musim ini.</div>';
+  } else {
+    const tab = tableFor('BWSL', season);
+    const maxR = cur ? Math.max(0, ...G.matches.filter(m => m.comp === 'BWSL').map(m => m.rnd)) : 0;
+    const rn = UI.cupRnd == null ? Math.max(1, G.phase === 'BWSL' ? G.rnd - 1 || 1 : maxR) : UI.cupRnd;
+    const rm = cur ? G.matches.filter(m => m.comp === 'BWSL' && m.rnd === rn) : [];
+    body = tab.length ? `<div class="cols"><div class="card"><b class="h3">Tabel fase liga</b><div class="tbl"><table><thead><tr><th>#</th><th>Klub</th><th>M</th><th class="hide-s">M</th><th class="hide-s">S</th><th class="hide-s">K</th><th>SG</th><th>Poin</th></tr></thead><tbody>
+      ${tab.map(r => `<tr class="clk ${mine.has(r.id) ? 'mine' : ''} ${r.pos <= CHAMP_SLOTS ? 'zone-up' : ''} ${r.pos === CHAMP_SLOTS + 1 ? 'cut' : ''}" data-team="${r.id}"><td>${r.pos}</td><td>${tm(r.id, 18)}</td><td>${r.p}</td><td class="hide-s">${r.w}</td><td class="hide-s">${r.d}</td><td class="hide-s">${r.l}</td><td>${r.gd > 0 ? '+' : ''}${r.gd}</td><td class="pts">${r.pts}</td></tr>`).join('')}
+      </tbody></table></div><div class="legend"><span><i style="background:var(--good)"></i>Lolos Champions Cup (32 teratas)</span></div></div>
+      ${cur && maxR ? `<div class="card" style="align-self:start"><div class="rnd"><button class="btn small" data-cr="${rn - 1}" ${rn <= 1 ? 'disabled' : ''} aria-label="Pekan sebelumnya">‹</button><b>Pekan ${rn} dari ${BWSL_ROUNDS}</b><button class="btn small" data-cr="${rn + 1}" ${rn >= maxR ? 'disabled' : ''} aria-label="Pekan berikutnya">›</button></div>${rm.map(m => matchRow(m, mine)).join('')}</div>` : ''}</div>`
+      : '<div class="empty">Belum dimulai musim ini.</div>';
+  }
+  const hist = G.history.filter(h => h.season === season && h.comp === UI.cup && h.note === 'Juara')[0];
+  return `${secHead('Turnamen', 'Grup, bagan, dan tabel tiap kompetisi')}
+  <div class="seg">${tabs.map(([k, l]) => `<button data-cup="${k}" class="${UI.cup === k ? 'on' : ''} ${reached(k) || !cur ? '' : 'lk'}">${reached(k) || !cur ? '' : ic('lock', 's')}${l}</button>`).join('')}</div>
+  <div class="toolbar">${seasonSelect(season)}${hist ? `<span class="chip gold">Juara: ${esc(TM.get(hist.team).name)}</span>` : ''}</div>
+  <p class="sub" style="margin:0 0 12px;max-width:72ch">${intro}</p>${body}`;
+}
+
+/* ----- Jadwal ----- */
+function vSched() {
+  const mine = myTeams(); let body = '';
+  if (G.finished) return `${secHead('Jadwal & hasil')}<div class="empty">Sesi sudah selesai. Tidak ada jadwal baru.</div>`;
+  if (UI.sched === 'tim') {
+    const tid = UI.schedTeam && TM.has(UI.schedTeam) ? UI.schedTeam : G.players[0].team;
+    const real = G.teams.filter(x => !x.allstar), ms = G.matches.filter(m => m.h === tid || m.a === tid);
+    const next = ms.filter(m => !m.played).slice(0, 5), done = ms.filter(m => m.played).reverse();
+    body = `<div class="seg">${G.players.map(p => `<button data-st="${p.team}" class="${p.team === tid ? 'on' : ''}">${esc(p.name)}</button>`).join('')}</div>
+      <div class="toolbar"><select id="stsel" aria-label="Pilih klub">${openLeagues().map(lg => `<optgroup label="${esc(LEAGUES[lg].name)}">` + real.filter(x => x.league === lg).map(x => `<option value="${x.id}" ${x.id === tid ? 'selected' : ''}>${esc(x.name)}</option>`).join('') + '</optgroup>').join('')}</select></div>
+      <div class="cols"><div class="card"><b class="h3">Laga mendatang</b>${next.length ? next.map(m => `<div class="mhead">${COMP_NAME[m.comp]} · pekan ${m.rnd}</div>` + matchRow(m, mine)).join('') : '<div class="empty">Tidak ada laga yang menunggu.</div>'}</div>
+      <div class="card"><b class="h3">Hasil musim ini</b>${done.length ? done.map(m => `<div class="mhead">${COMP_NAME[m.comp]} · pekan ${m.rnd}</div>` + matchRow(m, mine)).join('') : '<div class="empty">Belum ada hasil.</div>'}</div></div>`;
+  } else {
+    const comps = Object.keys(COMP_SHORT).filter(compOpen); if (!comps.includes(UI.schedComp)) UI.schedComp = 'L3';
+    const comp = UI.schedComp, maxR = Math.max(0, ...G.matches.filter(m => m.comp === comp).map(m => m.rnd));
+    const cur = G.phase === 'LEAGUE' && comp[0] === 'L' ? Math.max(1, Math.min(G.rnd - 1, maxR)) : (maxR || 1);
+    const rnd = UI.rnd == null ? cur : clamp(UI.rnd, 1, Math.max(1, maxR)), ms = G.matches.filter(m => m.comp === comp && m.rnd === rnd);
+    body = `<div class="seg">${comps.map(c => `<button data-sc="${c}" class="${comp === c ? 'on' : ''}">${COMP_SHORT[c]}</button>`).join('')}</div>
+      <div class="card" style="max-width:720px"><div class="rnd"><button class="btn small" data-rn="${rnd - 1}" ${rnd <= 1 ? 'disabled' : ''} aria-label="Pekan sebelumnya">‹</button><b>${maxR ? `Pekan ${rnd} dari ${maxR}` : 'Belum ada jadwal'}</b><button class="btn small" data-rn="${rnd + 1}" ${rnd >= maxR ? 'disabled' : ''} aria-label="Pekan berikutnya">›</button></div>
+      ${ms.map(m => (m.g != null && m.rnd <= GROUP_ROUNDS && comp !== 'ALLSTAR' ? `<div class="sub" style="margin-top:6px">Grup ${'ABCDEFGH'[m.g]}</div>` : '') + matchRow(m, mine)).join('') || '<div class="empty">Belum ada laga untuk kompetisi ini.</div>'}</div>`;
+  }
+  return `${secHead('Jadwal & hasil', 'Per klub atau per pekan')}
+  <div class="seg"><button data-sm="tim" class="${UI.sched === 'tim' ? 'on' : ''}">Per klub</button><button data-sm="pekan" class="${UI.sched === 'pekan' ? 'on' : ''}">Per pekan</button></div>${body}`;
+}
+
+/* ----- Statistik ----- */
+function vStat() {
+  const open = openLeagues(); if (UI.statL && !open.includes(UI.statL)) UI.statL = 0;
+  const comps = UI.statL ? ['L' + UI.statL] : open.map(l => 'L' + l);
+  const ms = G.matches.filter(m => comps.includes(m.comp) && m.played), mine = myTeams();
+  const rows = comps.flatMap(c => standings(c)).filter(r => r.p > 0);
+  if (!ms.length) return `${secHead('Statistik', 'Angka musim berjalan')}<div class="empty">Belum ada laga yang dimainkan di musim ini.</div>`;
+  const tg = ms.reduce((a, m) => a + m.hg + m.ag, 0), hw = ms.filter(m => m.hg > m.ag).length, dr = ms.filter(m => m.hg === m.ag).length;
+  const cs = new Map(); ms.forEach(m => { if (m.ag === 0) cs.set(m.h, (cs.get(m.h) || 0) + 1); if (m.hg === 0) cs.set(m.a, (cs.get(m.a) || 0) + 1); });
+  const bigW = ms.slice().sort((a, b) => (Math.abs(b.hg - b.ag) * 10 + b.hg + b.ag) - (Math.abs(a.hg - a.ag) * 10 + a.hg + a.ag))[0];
+  const hiS = ms.slice().sort((a, b) => (b.hg + b.ag) - (a.hg + a.ag))[0];
+  const top = (arr, val, asc) => { const s = arr.slice().sort((a, b) => asc ? val(a) - val(b) || a.name.localeCompare(b.name) : val(b) - val(a) || a.name.localeCompare(b.name)).slice(0, 6), mx = Math.max(1, ...s.map(val));
+    return `<div class="rank">${s.map((r, i) => `<div class="it"><span>${i + 1}</span>${tm(r.id, 18)}<b>${val(r)}</b><div class="bar"><i style="width:${asc ? 100 * (1 - val(r) / (mx + 1)) : 100 * val(r) / mx}%"></i></div></div>`).join('')}</div>`; };
+  const csRows = [...cs.entries()].map(([id, n]) => ({ id, name: TM.get(id).name, n }));
+  return `${secHead('Statistik', 'Angka musim ' + G.season)}
+  <div class="seg">${[[0, 'Semua liga'], ...open.map(l => [l, 'Liga ' + l])].map(([k, l]) => `<button data-sl="${k}" class="${UI.statL === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+  <div class="kpis"><div class="kpi"><small>Laga</small><b>${ms.length}</b></div><div class="kpi"><small>Total gol</small><b>${tg}</b></div><div class="kpi"><small>Gol per laga</small><b>${(tg / ms.length).toFixed(2)}</b></div>
+   <div class="kpi"><small>Menang kandang</small><b>${Math.round(100 * hw / ms.length)}%</b></div><div class="kpi"><small>Seri</small><b>${Math.round(100 * dr / ms.length)}%</b></div><div class="kpi"><small>Menang tandang</small><b>${Math.round(100 * (ms.length - hw - dr) / ms.length)}%</b></div></div>
+  ${secHead('Rekor musim ini')}<div class="cols"><div class="card"><span class="kicker">Kemenangan terbesar</span>${matchRow(bigW, mine)}<div class="sub">${COMP_NAME[bigW.comp]} · pekan ${bigW.rnd}</div></div><div class="card"><span class="kicker">Laga paling banyak gol</span>${matchRow(hiS, mine)}<div class="sub">${COMP_NAME[hiS.comp]} · pekan ${hiS.rnd}</div></div></div>
+  ${secHead('Pemuncak', 'Enam klub terbaik di tiap kategori')}
+  <div class="cols"><div class="card"><span class="kicker">Serangan terbaik · gol</span><div style="margin-top:10px">${top(rows, r => r.gf)}</div></div>
+  <div class="card"><span class="kicker">Pertahanan terbaik · kebobolan</span><div style="margin-top:10px">${top(rows, r => r.ga, true)}</div></div>
+  <div class="card"><span class="kicker">Clean sheet terbanyak</span><div style="margin-top:10px">${csRows.length ? top(csRows, r => r.n) : '<div class="sub">Belum ada.</div>'}</div></div>
+  <div class="card"><span class="kicker">Kemenangan terbanyak</span><div style="margin-top:10px">${top(rows, r => r.w)}</div></div></div>`;
+}
+
+/* ----- Tim ----- */
+function teamListHTML() {
+  const q = UI.tq.trim().toLowerCase(), pos = new Map();
+  openLeagues().forEach(lg => standings('L' + lg).forEach(r => pos.set(r.id, r.pos)));
+  let list = G.teams.filter(t => !t.allstar && compOpen('L' + t.league) && (!UI.tl || t.league === UI.tl) && (!q || t.name.toLowerCase().includes(q)));
+  list.sort((a, b) => UI.tsort === 'name' ? a.name.localeCompare(b.name) : UI.tsort === 'pos' ? (a.league - b.league) || ((pos.get(a.id) || 99) - (pos.get(b.id) || 99)) : ovr(b) - ovr(a));
+  const mine = myTeams();
+  return list.map(t => `<div class="row" data-team="${t.id}"><div style="display:flex;gap:10px;align-items:center;min-width:0">${crest(t, 26)}<div style="min-width:0"><div class="tn ${mine.has(t.id) ? 'my' : ''}" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.name)}</div><div class="sub">${LEAGUES[t.league].short}${pos.get(t.id) ? ' · posisi ' + pos.get(t.id) : ''}</div></div></div>
+    <div class="r2"><div class="bar"><i style="width:${(ovr(t) - 40) / 55 * 100}%"></i></div><b>${ovr(t)}</b></div></div>`).join('') || '<div class="empty">Tidak ada klub yang cocok.</div>';
+}
+function vTeam() {
+  if (!UI.teamId || !TM.has(UI.teamId)) {
+    const open = openLeagues(); if (UI.tl && !open.includes(UI.tl)) UI.tl = 0;
+    return `${secHead('Klub', open.length === 3 ? '58 klub dan 60 tim All-Star bayangan' : 'Klub di liga yang sudah terbuka')}
+    <div class="toolbar"><input id="tq" placeholder="Cari klub…" value="${esc(UI.tq)}" aria-label="Cari klub" style="max-width:260px"></div>
+    <div class="seg">${[[0, 'Semua'], ...open.map(l => [l, 'Liga ' + l])].map(([k, l]) => `<button data-tl="${k}" class="${UI.tl === k ? 'on' : ''}">${l}</button>`).join('')}<span style="flex:1"></span>
+      ${[['ovr', 'Rating'], ['pos', 'Posisi'], ['name', 'Nama']].map(([k, l]) => `<button data-ts="${k}" class="${UI.tsort === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="card dir" id="tlist">${teamListHTML()}</div>`;
+  }
+  const t = TM.get(UI.teamId), mine = myTeams(), ms = G.matches.filter(m => m.h === t.id || m.a === t.id);
+  const done = ms.filter(m => m.played).reverse(), nxt = G.finished ? null : nextMatch(t.id), tc = titleCounts().get(t.id), owner = playerOf(t.id);
+  const lgTab = t.league ? standings('L' + t.league) : [], row = lgTab.find(r => r.id === t.id), f = formOf(['L1', 'L2', 'L3', 'ELITE', 'CHAMP', 'BWSL']).get(t.id);
+  const honors = G.history.filter(h => h.team === t.id && (h.comp === 'MOVE' || compOpen(h.comp))), tac = G.tactics[t.id] || 'bal';
+  const tro = tc ? [['L1', 'Super League'], ['L2', 'Pro League'], ['L3', 'Junior League'], ['ELITE', 'Elite Cup'], ['ALLSTAR', 'All-Star'], ['CHAMP', 'Champions Cup']].filter(([k]) => tc[k] && compOpen(k)).map(([k, l]) => `<span class="tro">${ic('cup')}${tc[k]}× ${l}</span>`).join('') : '';
+  const bar = v => `<div class="bar" style="margin-top:5px"><i style="width:${(v - 40) / 59 * 100}%"></i></div>`;
+  return `<button class="link" id="tback" style="margin-top:16px">${ic('back', 's')}Semua klub</button>
+  <div class="card" style="margin-top:10px"><div class="banner">${crest(t, 84)}<div style="min-width:0"><span class="kicker">${t.allstar ? 'Tim All-Star' : esc(LEAGUES[t.league].name)}${owner ? ' · klub ' + esc(owner) : ''}</span><div class="nm">${esc(t.name)}</div></div></div>
+    ${tro ? `<div class="trophies" style="margin-top:14px">${tro}</div>` : ''}</div>
+  <div class="cols" style="margin-top:12px">
+    <div class="card"><span class="kicker">Kekuatan</span><div class="stat" style="margin-top:8px"><div><small>Rating</small><span class="num">${ovr(t)}</span>${bar(ovr(t))}</div><div><small>Serang</small><span class="num">${t.att}</span>${bar(t.att)}</div><div><small>Bertahan</small><span class="num">${t.dfn}</span>${bar(t.dfn)}</div></div>
+      <div style="margin-top:14px"><span class="kicker">Form terakhir</span><div style="margin-top:6px">${f && f.length ? dots(f) : '<span class="sub">Belum ada laga.</span>'}</div></div>
+      ${mine.has(t.id) && !G.finished ? `<div style="margin-top:14px"><span class="kicker">Taktik</span><div class="tac" style="margin-top:6px">${Object.entries(TACTICS).map(([k, v]) => `<button data-tac="${t.id}:${k}" class="${tac === k ? 'on' : ''}">${v[0]}</button>`).join('')}</div><div class="sub" style="margin-top:6px">${TACTICS[tac][1]}</div></div>` : ''}</div>
+    <div class="card"><span class="kicker">Musim ${G.season}</span>${row ? `<div class="stat" style="margin-top:8px"><div><small>Posisi</small><span class="num">${row.p ? row.pos : '–'}</span></div><div><small>Poin</small><span class="num">${row.pts}</span></div><div><small>Gol</small><span class="num">${row.gf}-${row.ga}</span></div></div><div style="margin-top:12px">${spark(G.trend[t.id], lgTab.length)}</div><button class="btn small" style="margin-top:10px" data-golg="L${t.league}">Lihat klasemen ${LEAGUES[t.league].short}</button>` : '<div class="sub" style="margin-top:8px">Tim bayangan hanya tampil di All-Star Super Cup.</div>'}</div></div>
+  ${nxt ? `${secHead('Laga berikutnya')}<div class="card">${matchRow(nxt, mine)}<div class="sub">${COMP_NAME[nxt.comp]} · pekan ${nxt.rnd}</div></div>` : ''}
+  ${secHead('Laga musim ini')}<div class="card">${done.length ? done.map(m => `<div class="mhead">${COMP_NAME[m.comp]} · pekan ${m.rnd}</div>` + matchRow(m, mine)).join('') : '<div class="empty">Belum ada hasil.</div>'}</div>
+  ${secHead('Catatan karier')}<div class="card">${honors.length ? honors.map(h => `<div class="kv"><span>Musim ${h.season}</span><span>${esc(h.note === 'Juara' || h.note === 'Runner-up' ? h.note + ' ' + COMP_NAME[h.comp] : h.note)}</span></div>`).join('') : '<div class="empty">Belum ada gelar atau perpindahan kasta.</div>'}</div>`;
+}
+
+/* ----- Sejarah ----- */
+function vHist() {
+  const tcs = titleCounts(), mine = myTeams(), cols = ['L1', 'L2', 'L3', 'ELITE', 'ALLSTAR', 'CHAMP'].filter(compOpen);
+  const W = { CHAMP: 5, L1: 3, ELITE: 2, ALLSTAR: 2, L2: 1, L3: 1 };
+  const hall = [...tcs.entries()].map(([id, o]) => ({ id, o, sc: cols.reduce((a, c) => a + (o[c] || 0) * W[c], 0) })).filter(h => h.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 15);
+  const by = new Map(); G.history.forEach(h => { if (!by.has(h.season)) by.set(h.season, []); by.get(h.season).push(h); });
+  const myCab = G.players.map(p => { const o = tcs.get(p.team), n = o ? cols.reduce((a, c) => a + (o[c] || 0), 0) : 0; return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${crest(TM.get(p.team), 38)}<div style="min-width:0"><span class="kicker">${esc(p.name)}</span><div style="font:800 22px/1 var(--display);text-transform:uppercase">${esc(TM.get(p.team).name)}</div></div><div style="margin-left:auto;text-align:right"><div class="big">${n}</div><span class="kicker">gelar</span></div></div></div>`; }).join('');
+  if (!by.size) return `${secHead('Sejarah', 'Gelar dan perpindahan kasta')}<div class="cols">${myCab}</div><div class="empty">Belum ada musim yang selesai.<br>Mainkan sampai akhir musim pertama.</div>`;
+  const head = { L1: 'L1', L2: 'L2', L3: 'L3', ELITE: 'Elite', ALLSTAR: 'AllS', CHAMP: 'Champ' };
+  const order = ['L1', 'L2', 'L3', 'ELITE', 'ALLSTAR', 'CHAMP'];
+  return `${secHead('Ruang trofi', 'Gelar klub pemain')}<div class="cols">${myCab}</div>
+  ${hall.length ? secHead('Daftar juara sepanjang masa', 'Diurutkan menurut bobot gelar') + `<div class="card"><div class="tbl"><table><thead><tr><th>#</th><th>Klub</th>${cols.map(c => `<th>${head[c]}</th>`).join('')}</tr></thead><tbody>
+  ${hall.map((h, i) => `<tr class="clk ${mine.has(h.id) ? 'mine' : ''}" data-team="${h.id}"><td>${i + 1}</td><td>${tm(h.id, 18)}</td>${cols.map(c => `<td ${c === 'CHAMP' ? 'class="pts"' : ''}>${h.o[c] || '·'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>` : ''}
+  ${secHead('Musim demi musim')}
+  <div class="cols">${[...by.keys()].sort((a, b) => b - a).map(s => { const hs = by.get(s), moves = hs.filter(h => h.comp === 'MOVE');
+    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font:800 28px var(--display);text-transform:uppercase">Musim ${s}</b>${G.archive[s] ? `<button class="link" data-gos="${s}">Klasemen ›</button>` : ''}</div>
+    ${order.filter(compOpen).map(c => hs.find(h => h.comp === c && h.note === 'Juara')).filter(Boolean).map(c => `<div class="kv"><span>${COMP_NAME[c.comp]}</span><span class="${mine.has(c.team) ? 'my' : ''}">${tm(c.team, 18)}</span></div>`).join('')}
+    <details style="margin-top:8px"><summary class="sub">Naik dan turun kasta</summary>${moves.map(m => `<div class="kv"><span>${tm(m.team, 16)}</span><span>${esc(m.note)}</span></div>`).join('')}</details></div>`; }).join('')}</div>`;
+}
+
+/* ----- Lainnya & Data ----- */
+function vMore() {
+  const T = [['sched', 'Jadwal', 'Jadwal dan hasil per klub atau per pekan'], ['stat', 'Statistik', 'Gol, rekor, dan pemuncak musim ini'], ['hist', 'Sejarah', 'Ruang trofi dan daftar juara'], ['data', 'Data', 'Ganti save, ekspor, impor, aturan']];
+  return `${secHead('Lainnya', 'Semua bagian yang tidak ada di menu bawah')}<div class="cols">${T.map(([k, t, d]) => `<button class="tile" data-go="${k}">${ic(k)}<b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
+}
+const b64 = s => btoa(unescape(encodeURIComponent(s))), unb64 = s => decodeURIComponent(escape(atob(s)));
+function vData() {
+  const saves = listSaves(), cf = UI.confirm;
+  return `${secHead('Data & save', 'Save tersimpan di browser perangkat ini')}
+  ${storeOK ? '' : '<div class="note" style="margin-bottom:12px">Penyimpanan browser tidak tersedia. Gunakan ekspor untuk menyimpan progres.</div>'}
+  <div class="cols">
+  <div class="card"><b class="h3">Save tersimpan</b>
+    ${saves.map(s => `<div class="kv" style="align-items:center"><span style="color:var(--text);min-width:0"><b>${esc(s.name)}</b><br><span class="sub">Musim ${s.season}/${s.seasons || 5} · pekan ${s.week}/${SEASON_WEEKS}${s.id === G.id ? ' · aktif' : ''}</span></span>
+      <span style="display:flex;gap:6px">${s.id === G.id ? '' : `<button class="btn small" data-open="${s.id}">Buka</button>`}${cf === s.id ? `<button class="btn small" data-delyes="${s.id}">Hapus?</button>` : `<button class="btn small" data-del="${s.id}">Hapus</button>`}</span></div>`).join('') || '<div class="sub">Belum ada save.</div>'}
+    <div style="margin-top:12px;display:grid;gap:8px"><button class="btn" id="newsave">+ Permainan baru</button><button class="btn" id="tomenu">Menu utama</button></div></div>
+  <div class="card"><b class="h3">Ekspor & impor</b>
+    <p class="sub">Salin kode save untuk memindahkannya ke perangkat lain, lalu tempel di kotak impor.</p>
+    <button class="btn" id="expcopy">Salin kode save ini</button>
+    <label for="impbox">Impor dari kode</label><textarea id="impbox" placeholder="Tempel kode save di sini"></textarea>
+    <div style="margin-top:8px"><button class="btn" id="impgo">Impor sebagai save baru</button></div></div>
+  <div class="card"><b class="h3">Aturan & format</b>${rulesHTML()}</div></div>`;
+}
+
+/* ----- Detail laga ----- */
+function openMatch(id) {
+  const m = G.matches.find(x => x.id === id); if (!m) return;
+  const h = TM.get(m.h), a = TM.get(m.a), mine = myTeams();
+  const goals = side => (m.gm || []).filter(g => g[1] === side).map(g => `<div>${g[0]}′ ⚽</div>`).join('') || '<div class="sub">–</div>';
+  const cmp = (lab, x, y) => `<div class="cmp"><b>${x}</b><div class="mid">${lab}<div class="sp"><i style="width:${100 * x / (x + y)}%;background:var(--accent)"></i><i style="width:${100 * y / (x + y)}%;background:var(--stroke)"></i></div></div><b>${y}</b></div>`;
+  const stage = m.g != null && m.rnd <= GROUP_ROUNDS && m.comp !== 'ALLSTAR' ? ` · grup ${'ABCDEFGH'[m.g]}` : '';
+  const el = document.createElement('div'); el.className = 'modal';
+  el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Detail laga"><button class="close" aria-label="Tutup">×</button>
+    <span class="kicker">${COMP_NAME[m.comp]} · pekan ${m.rnd}${stage}</span>
+    <div class="score"><div class="t" data-team="${h.id}">${crest(h, 48)}<span class="${mine.has(h.id) ? 'my' : ''}">${esc(h.name)}</span></div>
+      <div class="sc">${m.played ? `${m.hg}–${m.ag}` : 'vs'}</div><div class="t" data-team="${a.id}">${crest(a, 48)}<span class="${mine.has(a.id) ? 'my' : ''}">${esc(a.name)}</span></div></div>
+    ${m.pw ? `<div class="sub" style="text-align:center;margin-top:-6px">Seri, ${esc(TM.get(m.pw).name)} menang adu penalti</div>` : ''}
+    ${m.played ? `<div class="goals" style="margin-top:12px"><div>${goals(0)}</div><div>${goals(1)}</div></div>` : '<div class="sub" style="text-align:center;margin:8px 0">Laga belum dimainkan.</div>'}
+    ${cmp('Serang', h.att, a.att)}${cmp('Bertahan', h.dfn, a.dfn)}${cmp('Rating', ovr(h), ovr(a))}</div>`;
+  const close = () => { el.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  el.onclick = e => { if (e.target === el) close(); };
+  $('.close', el).onclick = close;
+  $$('[data-team]', el).forEach(t => t.onclick = () => { close(); UI.teamId = +t.dataset.team; if (UI.teamId < 100) go('team'); });
+  document.body.appendChild(el); $('.close', el).focus();
+}
+
+/* ----- Interaksi ----- */
+function bind() {
+  $$('[data-adv]').forEach(b => b.onclick = () => {
+    $$('[data-adv]').forEach(x => x.disabled = true);
+    setTimeout(() => { const r = advance(b.dataset.adv); UI.lastLog = r.log; UI.lastEvents = r.events; UI.rnd = null; UI.season = null; render(); }, 20);
+  });
+  $$('[data-liga]').forEach(b => b.onclick = () => { UI.liga = b.dataset.liga; render(); });
+  $$('[data-golg]').forEach(b => b.onclick = () => { UI.liga = b.dataset.golg; UI.season = null; go('table'); });
+  $$('[data-gos]').forEach(b => b.onclick = () => { UI.season = +b.dataset.gos; go('table'); });
+  $$('[data-go]').forEach(b => b.onclick = () => { if (b.dataset.sc) { UI.sched = 'pekan'; UI.schedComp = b.dataset.sc; UI.rnd = null; } go(b.dataset.go); });
+  $$('[data-cup]').forEach(b => b.onclick = () => { UI.cup = b.dataset.cup; UI.cupRnd = null; render(); });
+  $$('[data-cr]').forEach(b => b.onclick = () => { UI.cupRnd = +b.dataset.cr; render(); });
+  $$('[data-rn]').forEach(b => b.onclick = () => { UI.rnd = +b.dataset.rn; render(); });
+  $$('[data-sm]').forEach(b => b.onclick = () => { UI.sched = b.dataset.sm; UI.rnd = null; render(); });
+  $$('[data-sc]').forEach(b => { if (!b.dataset.go) b.onclick = () => { UI.schedComp = b.dataset.sc; UI.rnd = null; render(); }; });
+  $$('[data-st]').forEach(b => b.onclick = () => { UI.schedTeam = +b.dataset.st; render(); });
+  $$('[data-sl]').forEach(b => b.onclick = () => { UI.statL = +b.dataset.sl; render(); });
+  $$('[data-tl]').forEach(b => b.onclick = () => { UI.tl = +b.dataset.tl; render(); });
+  $$('[data-ts]').forEach(b => b.onclick = () => { UI.tsort = b.dataset.ts; render(); });
+  $$('[data-tac]').forEach(b => b.onclick = () => { const [id, k] = b.dataset.tac.split(':'); G.tactics[id] = k; persist(); render(); });
+  $$('[data-mid]').forEach(b => b.onclick = e => { e.stopPropagation(); openMatch(+b.dataset.mid); });
+  $$('[data-team]').forEach(b => { if (b.closest('[data-mid]') || b.closest('.modal')) return; b.onclick = e => { e.stopPropagation(); const id = +b.dataset.team; if (id < 100) { UI.teamId = id; go('team'); } }; });
+  const ss = $('#ssel'); if (ss) ss.onchange = () => { UI.season = +ss.value; render(); };
+  const st = $('#stsel'); if (st) st.onchange = () => { UI.schedTeam = +st.value; render(); };
+  const tb = $('#tback'); if (tb) tb.onclick = () => { UI.teamId = null; go('team'); };
+  const tq = $('#tq'); if (tq) tq.oninput = () => { UI.tq = tq.value; $('#tlist').innerHTML = teamListHTML(); $$('#tlist [data-team]').forEach(b => b.onclick = () => { UI.teamId = +b.dataset.team; go('team'); }); };
+  $$('[data-open]').forEach(b => b.onclick = () => { if (openSave(b.dataset.open)) { TAB = 'home'; Object.assign(UI, { teamId: null, season: null, lastLog: [], lastEvents: [] }); render(); window.scrollTo(0, 0); } else toast('Save tidak bisa dibuka.'); });
+  $$('[data-del]').forEach(b => b.onclick = () => { UI.confirm = b.dataset.del; render(); });
+  $$('[data-delyes]').forEach(b => b.onclick = () => { const id = b.dataset.delyes; removeSave(id); UI.confirm = null; if (id === G.id) { const l = listSaves(); if (l.length && openSave(l[0].id)) render(); else renderMenu(); } else render(); });
+  const ns = $('#newsave'); if (ns) ns.onclick = renderStart;
+  const tmn = $('#tomenu'); if (tmn) tmn.onclick = renderMenu;
+  const nss = $('#newsesi'); if (nss) nss.onclick = renderStart;
+  const ec = $('#expcopy'); if (ec) ec.onclick = async () => { const code = b64(JSON.stringify(G)); const box = $('#impbox'); box.value = code;
+    try { await navigator.clipboard.writeText(code); toast('Kode save disalin.'); } catch (e) { box.select(); toast('Kode ada di kotak. Salin secara manual.'); } };
+  const ig = $('#impgo'); if (ig) ig.onclick = () => { try { const g = upgrade(JSON.parse(unb64($('#impbox').value.trim()))); if (!g.teams || !g.players || !g.matches) throw 0;
+      g.id = Math.random().toString(36).slice(2, 8); g.name += ' (impor)'; G = g; indexTeams(); persist(); TAB = 'home'; render(); toast('Save berhasil diimpor.'); } catch (e) { toast('Kode tidak valid.'); } };
+}
+boot();
+</script>
+
+<a href="index.html" id="dc-back" aria-label="Kembali ke beranda DireCo" style="position:fixed;left:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:100;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 10px;border-radius:99px;background:rgba(4,10,34,.88);color:#f2c14e;border:1px solid rgba(242,193,78,.6);font:700 14px/1 system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.5);backdrop-filter:blur(4px)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Beranda</a>
+</body></html>
